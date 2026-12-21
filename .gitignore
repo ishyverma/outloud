@@ -1,0 +1,9 @@
+node_modules
+.next
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+apps/web/public/ort
+.DS_Store
+coverage

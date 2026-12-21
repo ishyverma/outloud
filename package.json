@@ -1,0 +1,30 @@
+{
+  "name": "outloud",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "setup": "pnpm sandbox:build && docker compose up -d --wait db && pnpm db:migrate",
+    "dev": "pnpm --parallel --filter @outloud/web --filter @outloud/judge dev",
+    "build": "pnpm --filter @outloud/web build",
+    "check:bundle": "node scripts/check-bundle.ts",
+    "sandbox:build": "node sandbox/build.ts",
+    "db:migrate": "node --env-file-if-exists=.env packages/db/src/migrate.ts",
+    "db:generate": "pnpm --filter @outloud/db generate",
+    "test": "vitest run --project unit",
+    "test:sandbox": "vitest run --project sandbox",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
