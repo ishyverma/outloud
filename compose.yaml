@@ -1,0 +1,17 @@
+name: outloud
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: outloud
+      POSTGRES_PASSWORD: outloud-dev
+      POSTGRES_DB: outloud
+    # Reachable from this machine only.
+    ports: ["127.0.0.1:5439:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U outloud"]
+      interval: 2s
+      retries: 20
+volumes:
+  db:
