@@ -1,0 +1,19 @@
+{
+  "name": "@outloud/judge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../../.env src/worker.ts",
+    "start": "node src/worker.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@outloud/problems": "workspace:*",
+    "postgres": "3.4.7",
+    "tar-stream": "^3.3.0"
+  },
+  "devDependencies": {
+    "@types/tar-stream": "^3.1.4"
+  }
+}
