@@ -136,6 +136,8 @@ Browser                         Web app (Next.js)              Postgres
 | Review         | ts-fsrs                                            | A published method with an open implementation.                                             |
 | Checks         | Biome, Vitest, Playwright, GitHub Actions          | Fast, and free for public projects.                                                         |
 
+**Licence.** MIT, so anyone can use, change and host it.
+
 **Code rules.** Input is validated at the edge. The web app and judge only meet through the database. Problems are data, so adding one needs no change to the judge. Browser code can't import the answers, and a check on the finished build confirms none leaked.
 
 ### How it scales
@@ -236,6 +238,5 @@ Also watched: learners who solve a second problem within a week, hints per solve
 
 ## 12. Open questions
 
-1. Which licence? MIT is easiest to adopt. AGPL keeps hosted copies open.
-2. Is the smaller open model good enough as a tutor? This needs a fixed set of conversations to score each model against.
-3. Should finished interviews be shareable by link, and with what hidden by default?
+1. Is the smaller open model good enough as a tutor? This needs a fixed set of conversations to score each model against.
+2. Should finished interviews be shareable by link, and with what hidden by default?

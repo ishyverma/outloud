@@ -61,3 +61,7 @@ pnpm build && pnpm check:bundle        # confirms no answers reach the browser
 
 - [PRD.md](PRD.md): what this is for, and what comes next
 - [SECURITY.md](SECURITY.md): how the sandbox works, and what to do before going public
+
+## Licence
+
+[MIT](LICENSE)
