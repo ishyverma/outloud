@@ -31,7 +31,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               <Link
                 key={href}
                 href={href as string}
-                className="rounded-md px-2.5 py-2 hover:bg-paper"
+                className="rounded-md px-2 py-2 hover:bg-paper sm:px-2.5"
               >
                 {label}
               </Link>

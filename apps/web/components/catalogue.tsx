@@ -38,7 +38,7 @@ export function Catalogue({ problems }: { problems: Row[] }) {
                 type="button"
                 aria-pressed={company === c}
                 onClick={() => setCompany(c)}
-                className="min-h-9 rounded-md px-2.5 text-[15px] aria-pressed:bg-ink aria-pressed:text-white sm:px-3"
+                className="min-h-9 rounded-md px-2 text-[15px] aria-pressed:bg-ink aria-pressed:text-white sm:px-3"
               >
                 {c === 'all' ? 'All' : COMPANY[c]}
               </button>
