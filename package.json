@@ -16,6 +16,7 @@
     "db:generate": "pnpm --filter @outloud/db generate",
     "test": "vitest run --project unit",
     "test:sandbox": "vitest run --project sandbox",
+    "test:e2e": "playwright test",
     "typecheck": "pnpm -r typecheck",
     "lint": "biome check .",
     "format": "biome check --write ."

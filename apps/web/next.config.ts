@@ -29,6 +29,8 @@ export default {
   turbopack: { root: path.join(import.meta.dirname, '../..') },
   poweredByHeader: false,
   devIndicators: false,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   allowedDevOrigins: ['127.0.0.1'],
   async headers() {
     return [
