@@ -9,11 +9,6 @@ const LOUD = 0.012;
 
 export type VoiceState = 'idle' | 'loading' | 'listening' | 'transcribing';
 
-/** Loops small blocks of microphone samples back to the page. */
-const RECORDER = `registerProcessor('tap', class extends AudioWorkletProcessor {
-  process([input]) { if (input[0]) this.port.postMessage(input[0].slice()); return true; }
-});`;
-
 export function useVoice(onHeard: (text: string) => void) {
   const [state, setState] = useState<VoiceState>('idle');
   const [progress, setProgress] = useState(0);
@@ -86,6 +81,7 @@ export function useVoice(onHeard: (text: string) => void) {
     // Talking over the tutor stops it, as it would in a real conversation.
     hush();
     setError('');
+    setState('loading');
     const w = getWorker();
     let mic: MediaStream;
     try {
@@ -93,15 +89,23 @@ export function useVoice(onHeard: (text: string) => void) {
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
     } catch {
+      setState('idle');
       setError('Allow the microphone in your browser to talk, or type instead.');
       return;
     }
     // The model downloads while they talk, so the first turn isn't spent waiting.
     w.postMessage({ type: 'load' });
     const audio = new AudioContext({ sampleRate: RATE });
-    const url = URL.createObjectURL(new Blob([RECORDER], { type: 'text/javascript' }));
-    await audio.audioWorklet.addModule(url);
-    URL.revokeObjectURL(url);
+    try {
+      await audio.audioWorklet.addModule('/recorder.js');
+    } catch (cause) {
+      console.error(cause);
+      for (const t of mic.getTracks()) t.stop();
+      void audio.close();
+      setState('idle');
+      setError("Voice couldn't start in this browser. You can type instead.");
+      return;
+    }
     const tap = new AudioWorkletNode(audio, 'tap');
     audio.createMediaStreamSource(mic).connect(tap);
 

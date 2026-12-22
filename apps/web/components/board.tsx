@@ -201,7 +201,7 @@ export function Board(props: {
           <button
             type="button"
             className={`btn btn-chalk min-h-14 flex-1 text-lg ${listening ? 'listening' : ''}`}
-            disabled={voice.state === 'transcribing' || busy}
+            disabled={voice.state === 'loading' || voice.state === 'transcribing' || busy}
             onClick={() => (listening ? voice.stop() : voice.listen())}
           >
             {talkLabel}
