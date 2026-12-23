@@ -7,7 +7,7 @@ import { Pip } from '@/components/pip';
 export const metadata: Metadata = { title: 'Where do you want to start?' };
 
 const WAYS = [
-  ['/play/pattern', 'I want to play', 'A one-minute duel. Name the pattern first.'],
+  ['/games/mix', 'I want to play', 'Eight little games in a row. No account, no clock.'],
   ['/learn', "I'm new to this", 'Pip takes you through it, one problem at a time.'],
   ['/interview', 'I have an interview', 'Practise out loud, with a report at the end.'],
 ] as const;

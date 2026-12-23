@@ -114,6 +114,11 @@ export async function Hub({
           </h2>
           <ul className="mt-auto grid gap-2.5 pt-5">
             <li>
+              <Link href="/games" className="link flex justify-between">
+                Little games <span>Daily mix</span>
+              </Link>
+            </li>
+            <li>
               <Link href="/play/practice" className="link flex justify-between">
                 Guess the pattern <span>Practice</span>
               </Link>

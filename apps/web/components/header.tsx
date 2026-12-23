@@ -7,7 +7,8 @@ import { Avatar } from './player';
 
 const PAGES = [
   ['/learn', 'Learn', ['/learn', '/problems', '/interview']],
-  ['/play', 'Play', ['/play', '/duel', '/sprint', '/daily']],
+  ['/play', 'Duels', ['/play', '/duel', '/sprint', '/daily']],
+  ['/games', 'Games', ['/games']],
   ['/leaderboard', 'Leaderboard', ['/leaderboard']],
 ] as const;
 

@@ -1,5 +1,6 @@
 import { COMPANY_NAMES, PROBLEMS } from '@outloud/problems';
 import Link from 'next/link';
+import { GameCards } from '@/components/arcade/cards';
 import { HeroDuel } from '@/components/demos/hero-duel';
 import { Film } from '@/components/film';
 import { Hub } from '@/components/hub';
@@ -148,6 +149,19 @@ export default async function Home() {
           }))}
         />
         <Loud />
+        <section className="mt-24">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+            <h2 className="max-w-[15ch] text-[clamp(2.4rem,5vw,3.6rem)] leading-[0.92] font-extrabold tracking-[-0.035em]">
+              Little games for the hard ideas
+            </h2>
+            <Link href="/games" className="btn btn-pip h-12 rounded-full px-7 text-base">
+              Today's mix <Arrow className="size-5" />
+            </Link>
+          </div>
+          <div className="mt-8">
+            <GameCards kinds={['find', 'bug', 'stack', 'walk']} />
+          </div>
+        </section>
         <section className="mt-24">
           <h2 className="max-w-[18ch] text-[clamp(2.4rem,5vw,3.6rem)] leading-[0.92] font-extrabold tracking-[-0.035em]">
             Four ways to play, every day
