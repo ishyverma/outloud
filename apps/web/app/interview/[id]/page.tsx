@@ -47,36 +47,46 @@ export default async function InterviewRoom({ params }: { params: Promise<{ id: 
 
   const r = i.report;
   return (
-    <main className="mx-auto max-w-4xl px-4 pb-24 pt-8 sm:px-6">
-      <h1 className="text-4xl sm:text-5xl">Your {track.name} report</h1>
+    <main className="mx-auto max-w-3xl px-4 pt-14 pb-24 sm:px-6">
+      <h1 className="text-[clamp(2.6rem,7vw,5rem)] leading-[0.88] font-extrabold tracking-[-0.03em]">
+        Your {track.name} report
+      </h1>
       {r ? (
         <>
-          <p className="mt-5 max-w-[62ch] text-xl">{r.summary}</p>
-          <p className="mt-4 text-soft">
+          <p className="mt-3 max-w-[62ch]">{r.summary}</p>
+          <p className="mt-2 text-soft">
             {r.facts.minutes} {r.facts.minutes === 1 ? 'minute' : 'minutes'}. The judge accepted{' '}
             {r.facts.solved} of {r.facts.problems}.
           </p>
-          <div className="mt-10 rounded-xl bg-paper">
+          <div className="mt-10">
             {r.areas.map((a) => (
               <section
                 key={a.name}
-                className="grid gap-x-8 gap-y-2 border-b border-wall p-5 last:border-0 sm:grid-cols-[13rem_1fr]"
+                className="grid gap-x-8 gap-y-3 border-t border-line py-5 sm:grid-cols-[12rem_1fr]"
               >
                 <div>
-                  <h2 className="text-lg">{a.name}</h2>
-                  <p className={a.score && a.score >= 3 ? 'text-pass' : 'text-soft'}>
+                  <h2>{a.name}</h2>
+                  <div className="mt-2 flex max-w-40 gap-1" aria-hidden="true">
+                    {[1, 2, 3, 4].map((n) => (
+                      <span
+                        key={n}
+                        className={`h-1.5 flex-1 rounded-full ${a.score && n <= a.score ? 'bg-pip' : 'bg-raised'}`}
+                      />
+                    ))}
+                  </div>
+                  <p className="mt-1.5 text-[13px] text-soft">
                     {a.score ? `${LEVEL[a.score]}, ${a.score} of 4` : 'Not scored'}
                   </p>
                 </div>
-                <div className="grid gap-3">
+                <div className="grid content-start gap-2">
                   <p>{a.comment}</p>
                   {a.evidence.map((q) => (
-                    <blockquote key={q} className="rounded-lg bg-wall px-3 py-2 text-[15px]">
+                    <blockquote key={q} className="text-soft">
                       “{q}”
                     </blockquote>
                   ))}
                   {a.score === null && (
-                    <p className="text-[15px] text-soft">
+                    <p className="text-soft">
                       The AI gave a score but none of its quotes matched what you said, so we
                       removed it.
                     </p>
@@ -85,24 +95,25 @@ export default async function InterviewRoom({ params }: { params: Promise<{ id: 
               </section>
             ))}
           </div>
-          <h2 className="mt-10 text-2xl">Practise next</h2>
-          <ul className="mt-3 grid list-disc gap-2 pl-5">
-            {r.nextSteps.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
+          <section className="border-t border-line pt-5">
+            <h2>Practise next</h2>
+            <ul className="mt-2 grid list-disc gap-1.5 pl-5">
+              {r.nextSteps.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          </section>
         </>
       ) : (
         <FinishAgain id={i.id} />
       )}
-      <h2 className="mt-10 text-2xl">The problems</h2>
-      <ul className="mt-3 grid gap-2">
+      <h2 className="mt-12">Try it again with the tutor</h2>
+      <ul className="mt-3 flex flex-wrap gap-2">
         {problems.map((p) => (
           <li key={p.slug}>
-            <Link className="underline underline-offset-4" href={`/problems/${p.slug}`}>
+            <Link className="btn btn-quiet" href={`/problems/${p.slug}`}>
               {p.title}
-            </Link>{' '}
-            <span className="text-soft">to try again with the tutor</span>
+            </Link>
           </li>
         ))}
       </ul>

@@ -22,19 +22,22 @@ export function StartInterview({ tracks }: { tracks: Omit<CompanyTrack, 'style'>
   }
   return (
     <>
-      <ul className="mt-8 overflow-hidden rounded-xl bg-paper">
-        {tracks.map((t) => (
+      <ul className="mt-3 grid gap-3 sm:mt-5 sm:gap-5 md:grid-cols-2">
+        {tracks.map((t, i) => (
           <li
             key={t.slug}
-            className="grid gap-x-8 gap-y-3 border-b border-wall p-5 last:border-0 sm:grid-cols-[9rem_1fr_auto] sm:items-center"
+            className={`tile flex min-h-60 flex-col p-7 ${i === 0 || i === 3 ? 'paper' : i === 1 ? 'bg-ink text-white' : 'bg-sky text-ink'}`}
           >
-            <h2 className="text-xl">{t.name}</h2>
-            <p className="text-soft">
-              {t.minutes} minutes. {t.format}
-            </p>
+            <div className="flex items-start justify-between gap-4">
+              <h2 className="text-[2.8rem] leading-[0.9] font-extrabold tracking-[-0.03em]">
+                {t.name}
+              </h2>
+              <p className="shrink-0 pt-1 font-medium">{t.minutes} minutes</p>
+            </div>
+            <p className="mt-4 max-w-[38ch] text-[1.02rem]">{t.format}</p>
             <button
               type="button"
-              className="btn btn-main"
+              className="btn btn-pip mt-auto h-12 self-start rounded-full px-7 text-base"
               disabled={Boolean(busy)}
               onClick={() => start(t.slug)}
               aria-label={`Start the ${t.name} interview`}
@@ -45,7 +48,7 @@ export function StartInterview({ tracks }: { tracks: Omit<CompanyTrack, 'style'>
         ))}
       </ul>
       {error && (
-        <p role="alert" className="mt-4 text-fail">
+        <p role="alert" className="mt-4 text-bad">
           {error}
         </p>
       )}

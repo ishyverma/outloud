@@ -8,7 +8,7 @@ export function FinishAgain({ id }: { id: string }) {
   const router = useRouter();
   const [state, setState] = useState<'ready' | 'busy' | string>('ready');
   return (
-    <div className="mt-6 rounded-xl bg-paper p-5">
+    <div className="mt-8">
       <p>The interview is saved, but the report hasn't been written yet.</p>
       <button
         type="button"
@@ -27,7 +27,7 @@ export function FinishAgain({ id }: { id: string }) {
         {state === 'busy' ? 'Writing the report' : 'Write the report'}
       </button>
       {state !== 'busy' && state !== 'ready' && (
-        <p role="alert" className="mt-3 text-fail">
+        <p role="alert" className="mt-3 text-bad">
           {state}
         </p>
       )}
