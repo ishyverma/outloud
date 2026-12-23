@@ -5,6 +5,9 @@ import { TOYS } from '@/lib/arcade/quests';
 import { GAMES, type GameId } from '@/lib/arcade/rounds';
 import type { Finished } from '@/lib/server/arcade';
 import { sounds } from '@/lib/sounds';
+import { Gl } from '../gl';
+import { Check } from '../icons';
+import { Piece } from '../pieces';
 import { Pip } from '../pip';
 import { Confetti, Roll } from '../win';
 import { Chest } from './chest';
@@ -52,7 +55,10 @@ export function Finish({
       body: JSON.stringify({ game, right, combo, ms: Math.min(3_600_000, took.current) }),
     })
       .then((r) => (r.ok ? r.json() : Promise.reject(r)))
-      .then(setGot)
+      .then((f: Finished) => {
+        setGot(f);
+        dispatchEvent(new CustomEvent('outloud:streak', { detail: f.streak }));
+      })
       .catch(() => setFailed(true));
   }, [game, right, combo]);
 
@@ -158,7 +164,7 @@ export function Finish({
   return (
     <main
       key={step}
-      className="round-in mx-auto grid min-h-[calc(100svh-6rem)] max-w-2xl content-center px-4 pb-10 text-center"
+      className="round-in mx-auto grid min-h-svh max-w-2xl content-center px-4 py-8 text-center"
     >
       {screens[step]()}
       {buttons}
@@ -201,6 +207,17 @@ function Fact({
 }
 
 const letter = new Intl.DateTimeFormat('en', { weekday: 'narrow', timeZone: 'UTC' });
+/** What Pip has to say about it. */
+function brag(days: number, big: boolean) {
+  if (days === 1) return "Day one! I'll keep this warm until tomorrow.";
+  if (big) return `${days} days! I'm telling absolutely everyone.`;
+  return [
+    "Keep it up! I'm off to show this to the stack.",
+    'Look at it go. I hardly have to blow on it.',
+    'Still burning. You make this look easy.',
+  ][days % 3];
+}
+
 function Streak({ got }: { got: Finished }) {
   const big = BIG.includes(got.streak);
   const next = BIG.find((d) => d > got.streak);
@@ -211,53 +228,67 @@ function Streak({ got }: { got: Finished }) {
   return (
     <>
       {big && <Confetti />}
-      <div className="scene relative mx-auto grid size-64 place-items-center">
+      <p className="hug-say rise relative mx-auto max-w-[22rem] rounded-2xl border-2 border-line px-5 py-3 text-[1.05rem] font-medium [--i:6]">
+        {brag(got.streak, big)}
+      </p>
+      <div className="scene relative mx-auto mt-3 h-60 w-72">
         {big &&
           [0, 1, 2].map((i) => (
-            <span key={i} className="wave-ring" style={{ ['--i' as string]: i }} />
+            <span key={i} className="wave-ring inset-10!" style={{ ['--i' as string]: i }} />
           ))}
-        <span className="ignite block [transform-style:preserve-3d]">
-          <span
-            className="flicker block [transform-style:preserve-3d]"
-            // A longer streak burns a little bigger.
-            style={{ width: `${Math.min(15, 9 + Math.log2(got.streak + 1))}rem` }}
-          >
-            {big ? (
-              <Toy name="flame" className="spin w-full" thick={3} />
-            ) : (
+        <Gl
+          className="absolute -top-8 -left-20 h-[17.500rem] w-[21rem]"
+          load={async () => (await import('@/lib/gl/flame-scene')).flame(got.streak, big)}
+        >
+          <span className="ignite absolute bottom-0 left-20 block [transform-style:preserve-3d]">
+            <span
+              className="flicker block [transform-style:preserve-3d]"
+              // A longer streak burns a little bigger.
+              style={{ width: `${Math.min(14, 11 + Math.log2(got.streak + 1) * 0.5)}rem` }}
+            >
               <Toy name="flame" className="sway w-full" thick={3} />
-            )}
+            </span>
           </span>
+        </Gl>
+        {/* Pip runs in and hugs it. */}
+        <span className="hug absolute right-0 -bottom-3 block">
+          <Pip mood={big ? 'proud' : 'happy'} look={-0.8} className="size-44" />
         </span>
       </div>
-      <h1 className="mt-2 font-extrabold tracking-[-0.05em]">
-        <span className="block text-[clamp(5rem,18vw,8.5rem)] leading-[0.95]">
+      <h1 className="mt-4 text-streak">
+        <span className="block text-[clamp(6rem,24vw,8rem)] leading-[0.8] font-extrabold tracking-normal">
           <Roll value={got.streak} />
         </span>
-        <span className="block text-[clamp(1.6rem,5vw,2.4rem)] leading-none tracking-[-0.03em]">
-          {got.streak === 1
-            ? 'day. A streak starts here.'
-            : big
-              ? 'days in a row!'
-              : 'days in a row'}
+        <span className="mt-2 block text-[clamp(1.7rem,5vw,2.3rem)] leading-none font-extrabold tracking-[-0.03em]">
+          day streak{big ? '!' : ''}
         </span>
       </h1>
-      <ol className="mx-auto mt-7 flex gap-2">
+      <ol className="mx-auto mt-7 flex w-full max-w-md justify-between rounded-[1.4rem] border-2 border-line px-5 py-4">
         {got.week.map((d, i) => (
-          <li key={d.day} className="grid justify-items-center gap-1.5">
+          <li key={d.day} className="grid justify-items-center gap-2">
             <span
-              className={`grid size-10 place-items-center rounded-full ${d.active ? 'bg-pip' : d.saved ? 'bg-sky' : 'bg-raised'} ${i === 6 ? 'score-pop' : ''}`}
+              className={`font-semibold ${i === got.week.length - 1 ? 'text-streak' : 'text-soft'}`}
             >
-              {d.active && <Toy name="flame" className="w-6" thick={0.4} />}
-              {d.saved && <Toy name="shield" className="w-6" thick={0.4} />}
+              {letter.format(new Date(d.day))}
             </span>
-            <span className="text-[12px] text-soft">{letter.format(new Date(d.day))}</span>
+            <span
+              className={`grid size-8 place-items-center rounded-full sm:size-9 ${d.active ? 'bg-[#ff9d1f] text-white' : d.saved ? 'bg-sky' : 'bg-raised'} ${i === got.week.length - 1 ? 'stamp' : ''}`}
+            >
+              {d.active && <Check className="size-5 [stroke-width:3.500]" />}
+              {d.saved && <Piece name="shield" className="size-5" />}
+              <span className="sr-only">
+                {d.active ? 'practised' : d.saved ? 'saved by a shield' : 'missed'}
+              </span>
+            </span>
           </li>
         ))}
       </ol>
       {next && (
-        <p className="mt-5 text-soft">
-          {next - got.streak} more {next - got.streak === 1 ? 'day' : 'days'} to {next}.
+        <p className="mt-4 text-soft">
+          {next - got.streak} more {next - got.streak === 1 ? 'day' : 'days'} to {next}
+          {got.shields > 0 &&
+            `. ${got.shields} ${got.shields === 1 ? 'shield' : 'shields'} in case you miss one`}
+          .
         </p>
       )}
     </>
