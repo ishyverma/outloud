@@ -19,12 +19,39 @@ function notes(list: [frequency: number, at: number][], length = 0.16) {
     tone.stop(start + length);
   }
 }
+/** A small buzz, on phones that can. */
+const buzz = (ms: number | number[]) => {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(ms);
+};
 export const sounds = {
-  right: () =>
+  /** Each right answer in a row sounds one step higher. */
+  right: (combo = 1) => {
+    const up = 2 ** (([0, 2, 4, 5, 7, 9, 11, 12][Math.min(7, combo - 1)] ?? 0) / 12);
+    buzz(12);
     notes([
-      [660, 0],
-      [880, 0.08],
-    ]),
+      [660 * up, 0],
+      [880 * up, 0.08],
+    ]);
+  },
+  /** Something was picked up or put down. */
+  tap: () => {
+    buzz(5);
+    notes([[520, 0]], 0.05);
+  },
+  drop: () => {
+    buzz(8);
+    notes([[196, 0]], 0.12);
+  },
+  /** A slip that doesn't end the round. */
+  slip: () => {
+    buzz([10, 40, 10]);
+    notes([[210, 0]], 0.12);
+  },
+  chest: () =>
+    notes(
+      [392, 494, 587, 784, 988, 1175].map((hz, i) => [hz, i * 0.07]),
+      0.4,
+    ),
   wrong: () =>
     notes([
       [240, 0],
