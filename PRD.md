@@ -36,17 +36,33 @@ It is not for competitive programmers who want thousands of very hard problems, 
 
 ### 4.1 Voice tutor
 
-| Requirement                                                                                  | Status  |
-| -------------------------------------------------------------------------------------------- | ------- |
-| Press Talk, speak, and get a spoken answer. It stops listening after 1.6 seconds of silence. | Built   |
-| Speech is turned into text in the browser. **Audio never leaves the device.**                | Built   |
-| The reply is spoken sentence by sentence as it is written, so there is no long wait.         | Built   |
-| Talking interrupts the tutor.                                                                | Built   |
-| Everything can be typed instead, and the voice can be turned off.                            | Built   |
-| The tutor sees your current code, language and last result.                                  | Built   |
-| **Check my code** finds the first real problem and asks about it.                            | Built   |
-| **Let me explain it** swaps roles: you teach, and the tutor probes for gaps.                 | Built   |
-| A more natural voice that also runs in the browser (Kokoro, Apache-2.0).                     | Planned |
+| Requirement                                                                                 | Status |
+| ------------------------------------------------------------------------------------------- | ------ |
+| Start a call and just talk. It hears when you finish, and waits when you pause mid-thought. | Built  |
+| Speech is turned into text in the browser. **Audio never leaves the device.**               | Built  |
+| The reply is spoken sentence by sentence as it is written, so there is no long wait.        | Built  |
+| Talking interrupts the tutor at once. A cough does not.                                     | Built  |
+| Everything can be typed instead, and the voice can be turned off.                           | Built  |
+| The tutor sees your code and last result, and lights up the lines it talks about.           | Built  |
+| During a call, the tutor reacts by itself when you run or submit.                           | Built  |
+| **Check my code** finds the first real problem and asks about it.                           | Built  |
+| **Let me explain it** swaps roles: you teach, and the tutor probes for gaps.                | Built  |
+| A natural voice, with the browser's own voice as a fallback.                                | Built  |
+
+### 4.1.1 Pip, and reasons to come back
+
+- **Built.** The tutor is a character called Pip, drawn as one small vector that is sharp at any size. Every part is a spring, so moods flow into each other. People who ask for less motion see the same moods without the movement.
+- **Built.** Pip is an original character. Nothing in it is copied from another artist's design.
+- **Built.** The model picks a mood for each reply, which changes the face and the pace of the voice. The mouth follows the sound.
+- **Built.** Pip can draw: rows of values, moving arrows, tables and stacks, played one step at a time. A drawing that doesn't make sense is left out, not shown broken.
+- **Built.** A path through the patterns, points for solving, and a count of days in a row. Reading most of the answer first halves the points.
+- **Built.** Streak shields. A missed day uses one by itself, and seven days of practice earns another, up to two. They can't be bought.
+- **Built.** After any pattern game, every question again with its answer and the clue in its wording.
+- **Built.** Share a sprint score as a link. The friend gets the same questions, and those runs don't count for the leaderboard.
+- **Built.** Three questions to try on the front page before anything else, with no account.
+- **Built.** A twenty second film of Pip, drawn from the same vector by code in `apps/web/film`.
+- **Built.** Guess the pattern: five short questions. Two patterns that could both be right are never offered together.
+- Points and streaks never lock anything, and nothing nags a learner who takes a day off.
 
 ### 4.2 Hints and explanations
 
@@ -56,12 +72,12 @@ It is not for competitive programmers who want thousands of very hard problems, 
 
 ### 4.3 Problems and company sets
 
-- **Built.** 23 original problems across 11 patterns, in Python, JavaScript, C++ and Java.
-- **Built.** Sets for Amazon, Google, Meta and Microsoft, and a filter by pattern.
-- **Planned.** 75 problems, then 150. A way for anyone to propose one through a pull request.
+- **Built.** 273 original problems across 17 patterns, in Python, JavaScript, C++ and Java.
+- **Built.** Every problem names the well-known LeetCode question that trains the same idea, with company tags and the free Blind 75 and NeetCode 150 lists. All of them can be filtered.
+- **Planned.** A way for anyone to propose one through a pull request.
 - **Planned.** Learners can report the topics they were asked about, shown with a count and a date.
 
-The company sets are **our own selection**, based on the style each company is known for. The app says so. They are not leaked questions, and we don't copy text or tests from other sites. Other sites own their problem statements, and candidates sign agreements about what they were asked.
+The company tags show where candidates often report the classic question. They are **put together by hand from general knowledge**, and the app says so. We don't copy anyone's paid list, and we don't copy text or tests from other sites.
 
 A problem can't be added unless its fast solution and a separate brute-force solution agree on random inputs. This runs on every change.
 
@@ -94,7 +110,18 @@ The interviews are simulations. We have no connection to these companies and the
 - **Built.** Solved problems come back just before you would forget them, using FSRS, an open scheduling method. Hints and failed tries bring them back sooner.
 - **Built.** Progress by pattern, and past interview reports.
 - **Built.** Download everything or delete everything, without asking anyone.
-- **Planned.** Accounts, so progress follows you between devices. For now you are a guest in one browser.
+- **Built.** Sign in with Google, so progress follows you between devices. Everyone starts as a guest; signing in later keeps everything done as a guest, and merges it if the account already had progress.
+
+### 4.6.1 Play: duels, ratings and daily games
+
+- **Built.** Pattern duel: two players, sixty seconds, the same questions. Each names the pattern behind a problem; the server marks every answer, so a score can't be faked from the browser. A wrong answer locks the next one for a second.
+- **Built.** Code duel: one problem, two players, the real judge. The first accepted submission wins, by the time it was sent, not the time it was judged.
+- **Built.** Matchmaking by rating, widening the range the longer someone waits. After 15 seconds with nobody free, the game is against Pip bot, a computer player near your rating that is always named as a bot. Its moves are decided when the game starts, so no server has to run it.
+- **Built.** Challenge a friend with a link that works once, for an hour.
+- **Built.** An Elo rating for each kind of duel, and six leagues from Bronze to Master.
+- **Built.** A daily problem, the same for everyone, timed from when you start; a 60 second pattern sprint; leaderboards for ratings, today's sprints and today's daily.
+- **Built.** Fifteen badges, worked out from what you did rather than stored, so they can't drift.
+- **Planned.** Tournaments, friends lists and seasons.
 
 ### 4.7 What is unusual here
 
@@ -124,17 +151,17 @@ Browser                         Web app (Next.js)              Postgres
                                                         one new container per run
 ```
 
-| Part           | Choice                                             | Why                                                                                         |
-| -------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Web and API    | Next.js, React, TypeScript, Tailwind               | One language throughout, and pages are rendered on the server.                              |
-| Database       | Postgres with Drizzle                              | Free, well understood, and it does the queue too.                                           |
-| Queue          | Postgres `FOR UPDATE SKIP LOCKED`                  | One less service to run. A submission and its job are the same row, so they can't disagree. |
-| Sandbox        | Docker with a strict profile, gVisor in production | See section 6.                                                                              |
-| Editor         | CodeMirror                                         | Small, and works on phones.                                                                 |
-| Speech to text | Whisper through transformers.js                    | Private, free, and no server cost for each learner.                                         |
-| Speech         | The browser's own voices                           | Starts instantly and costs nothing.                                                         |
-| Review         | ts-fsrs                                            | A published method with an open implementation.                                             |
-| Checks         | Biome, Vitest, Playwright, GitHub Actions          | Fast, and free for public projects.                                                         |
+| Part           | Choice                                                                   | Why                                                                                         |
+| -------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Web and API    | Next.js, React, TypeScript, Tailwind                                     | One language throughout, and pages are rendered on the server.                              |
+| Database       | Postgres with Drizzle                                                    | Free, well understood, and it does the queue too.                                           |
+| Queue          | Postgres `FOR UPDATE SKIP LOCKED`                                        | One less service to run. A submission and its job are the same row, so they can't disagree. |
+| Sandbox        | Docker with a strict profile, gVisor in production                       | See section 6.                                                                              |
+| Editor         | CodeMirror                                                               | Small, and works on phones.                                                                 |
+| Speech to text | Moonshine (MIT) and Silero voice detection (MIT) through transformers.js | Private, fast enough for live captions, and no server cost for each learner.                |
+| Speech         | Supertonic (code MIT, model OpenRAIL-M) on the server                    | Natural, and usually ready in under half a second on a laptop processor.                    |
+| Review         | ts-fsrs                                                                  | A published method with an open implementation.                                             |
+| Checks         | Biome, Vitest, Playwright, GitHub Actions                                | Fast, and free for public projects.                                                         |
 
 **Licence.** MIT, so anyone can use, change and host it.
 
@@ -152,6 +179,8 @@ The web app keeps nothing in memory that matters, so more copies can run behind 
 | If needed | Beyond that             | Warm containers or microVMs, and a dedicated queue.               |
 
 _These are estimates. No load test has been run._ On the development laptop, a correct Python submission takes about 0.75 seconds to judge, so one slot handles roughly 75 a minute. At one submission per learner every two minutes, that is about 150 learners a slot. Java and C++ take longer because they compile, so plan for about half.
+
+**Live games.** Every web server holds one Postgres connection that listens on a single channel and passes messages to the browsers it serves, as server-sent events. A message published on any server reaches all of them, so web servers can still be added freely. Matchmaking uses a queue table with `skip locked`, and finishing a duel locks its row, so two servers never settle one game twice. A duel nobody comes back to is settled by later requests. Past tens of thousands of players at once, the channel would move to Redis or NATS; the code keeps it behind `publish` and `stream` in one file.
 
 **When it is full.** Each learner can have 3 jobs waiting and make 20 a minute. At 300 waiting jobs overall, new ones are refused with a clear message. A job whose worker dies is picked up again after two minutes and given up after three attempts.
 
@@ -198,14 +227,14 @@ Free AI tiers are fine for a demo. Their limits are too low and change too often
 
 ## 8. Quality bar
 
-| Area                                           | Target                                  | Today                                                  |
-| ---------------------------------------------- | --------------------------------------- | ------------------------------------------------------ |
-| Verdict on a correct Python submission         | Under 2 seconds                         | About 0.75 seconds of judging, on a laptop             |
-| From the end of speech to the first words back | Under 3 seconds                         | About 5 seconds, estimated from one run                |
-| Wrong verdicts                                 | None                                    | None known. Every problem is checked by two solutions. |
-| Accessibility                                  | WCAG 2.2 AA                             | Built with it in mind, not audited                     |
-| Phones                                         | Every page works at 375 pixels wide     | Width is tested. Real devices are not.                 |
-| Browsers                                       | Latest Chrome, Edge, Firefox and Safari | Only Chromium is tested                                |
+| Area                                           | Target                                  | Today                                                   |
+| ---------------------------------------------- | --------------------------------------- | ------------------------------------------------------- |
+| Verdict on a correct Python submission         | Under 2 seconds                         | About 0.75 seconds of judging, on a laptop              |
+| From the end of speech to the first words back | Under 3 seconds                         | About 3.5 seconds in an automated test on a busy laptop |
+| Wrong verdicts                                 | None                                    | None known. Every problem is checked by two solutions.  |
+| Accessibility                                  | WCAG 2.2 AA                             | Built with it in mind, not audited                      |
+| Phones                                         | Every page works at 375 pixels wide     | Width is tested. Real devices are not.                  |
+| Browsers                                       | Latest Chrome, Edge, Firefox and Safari | Only Chromium is tested                                 |
 
 ## 9. How we will know it works
 
@@ -217,24 +246,24 @@ Also watched: learners who solve a second problem within a week, hints per solve
 
 ## 10. Roadmap
 
-| Stage                   | What it includes                                                           | Finished when                                                                        |
-| ----------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| **0.1 Prototype** (now) | Everything marked Built                                                    | All tests pass, and a full solve and interview work in a browser.                    |
-| **0.2 Ready to share**  | Accounts, 75 problems, bring your own key, gVisor host, load test, backups | Ten people outside the project use it for a week with no data loss or wrong verdict. |
-| **0.3 Better teaching** | Natural voice, step-by-step drawings, study plans, reports side by side    | Reviews solved without hints improve on 0.2.                                         |
-| **1.0 Open platform**   | 150 problems, community problems, class mode, more languages               | A class outside the project runs it without our help.                                |
+| Stage                   | What it includes                                              | Finished when                                                                        |
+| ----------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **0.1 Prototype** (now) | Everything marked Built                                       | All tests pass, and a full solve and interview work in a browser.                    |
+| **0.2 Ready to share**  | Accounts, bring your own key, gVisor host, load test, backups | Ten people outside the project use it for a week with no data loss or wrong verdict. |
+| **0.3 Better teaching** | Step-by-step drawings, study plans, reports side by side      | Reviews solved without hints improve on 0.2.                                         |
+| **1.0 Open platform**   | Community problems, class mode, more languages                | A class outside the project runs it without our help.                                |
 
 ## 11. Risks
 
-| Risk                                           | What we do                                                                                                |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Someone escapes the sandbox                    | gVisor, separate judge machines with no secrets, quick updates, and a way to report it.                   |
-| The tutor says something wrong                 | It is given the correct approach, the judge has the final word, and reports need quotes.                  |
-| AI cost grows with popularity                  | Allowances, small models first, bring your own key, and everything else works without AI.                 |
-| Too few problems to be useful                  | Depth before number: each has hints, stress tests and a tutor who knows it. Then open it to contributors. |
-| Company names mislead people                   | Clear labels, no logos, no claim of real questions.                                                       |
-| Learners lean on the tutor                     | It asks first, and help brings the problem back sooner.                                                   |
-| Speech recognition struggles with some accents | Typing always works. Test with varied speakers before 0.2, and offer a larger model.                      |
+| Risk                                           | What we do                                                                                                       |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Someone escapes the sandbox                    | gVisor, separate judge machines with no secrets, quick updates, and a way to report it.                          |
+| The tutor says something wrong                 | It is given the correct approach, the judge has the final word, and reports need quotes.                         |
+| AI cost grows with popularity                  | Allowances, small models first, bring your own key, and everything else works without AI.                        |
+| A problem has a mistake in it                  | Two separate solutions must agree on hundreds of random inputs. A button to report a wrong verdict comes in 0.2. |
+| Company names mislead people                   | Clear labels, no logos, no claim of real questions.                                                              |
+| Learners lean on the tutor                     | It asks first, and help brings the problem back sooner.                                                          |
+| Speech recognition struggles with some accents | Typing always works. Test with varied speakers before 0.2, and offer a larger model.                             |
 
 ## 12. Open questions
 

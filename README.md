@@ -2,13 +2,16 @@
 
 Learn data structures and algorithms by talking them through. A tutor listens and asks the next useful question, a judge checks your code, and a practice interviewer puts the two together. It is free and runs on your own machine.
 
-- **Talk or type** to a tutor that can see your code. Speech recognition runs in your browser, so audio never leaves it.
-- **Solve 23 original problems** in Python, JavaScript, C++ or Java, with three written hints each.
+- **Talk** to Pip, a tutor that sees your code, answers out loud and lets you interrupt. Speech recognition runs in your browser, so audio never leaves it. You can type instead.
+- **Solve 273 original problems** in Python, JavaScript, C++ or Java, with three written hints each. Filter them by company, pattern, Blind 75 or NeetCode 150.
+- **Watch Pip draw** an idea step by step when words are not enough. Pip has moods, and you can see and hear them.
+- **Keep going** with a path through 17 patterns, points, a daily streak with shields for the days you miss, and a quick game of guessing the pattern.
 - **See the smallest test that breaks your code**, and how its running time grows once it passes.
+- **Duel** other people live: name the pattern faster, or solve the same problem first. Ratings, six leagues, leaderboards, a daily problem, a 60 second sprint and badges. If nobody is free you play a computer, which always says so. Every game ends with the answers.
 - **Practise interviews** in the style of Amazon, Google, Meta or Microsoft. The report backs its scores with your own words, and a program checks the quotes.
 - **Review** what you solved just before you would forget it.
 
-The interviews are simulations. This project has no connection to those companies.
+The interviews are simulations. Company tags are put together by hand from general knowledge and are not official. This project has no connection to those companies.
 
 ## Run it
 
@@ -23,7 +26,15 @@ pnpm dev
 
 Open <http://127.0.0.1:3100>.
 
-The first time you press Talk, your browser downloads the speech model and keeps it.
+The first time you start talking, your browser downloads the speech model (about 65 MB) and keeps it. The server also downloads the tutor's voice once (about 260 MB). Until that is ready, you hear your browser's own voice.
+
+## Sign in with Google
+
+Without this everyone plays as a guest, and progress stays in one browser. To turn it on:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create an OAuth client of type "Web application".
+2. Add `http://127.0.0.1:3100/api/auth/callback/google` as an authorised redirect URI (your real address in production).
+3. Put the client's ID and secret in `.env` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and restart.
 
 ## Choose who answers
 
@@ -41,6 +52,7 @@ Set `AI_PROVIDER` in `.env`:
 | ------------------- | ---------------------------------------------------------- |
 | `apps/web`          | The site and its API                                       |
 | `apps/judge`        | The worker that takes submissions and gives verdicts       |
+| `apps/web/film`     | Pip's film, drawn frame by frame from code                 |
 | `sandbox`           | One container image per language, and the system call list |
 | `packages/problems` | Problems, tests, hints and company formats                 |
 | `packages/db`       | Database tables and migrations                             |

@@ -12,5 +12,7 @@ export default defineConfig({
     url: 'http://127.0.0.1:3100',
     reuseExistingServer: !process.env.CI,
     timeout: 90_000,
+    // Lets the judge finish and remove its last container.
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
   },
 });

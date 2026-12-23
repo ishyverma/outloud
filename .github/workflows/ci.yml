@@ -33,6 +33,7 @@ jobs:
     timeout-minutes: 30
     env:
       AI_PROVIDER: "off"
+      VOICE: "off"
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }

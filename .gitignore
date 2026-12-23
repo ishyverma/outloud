@@ -6,6 +6,7 @@ node_modules
 *.tsbuildinfo
 next-env.d.ts
 apps/web/public/ort
+.cache
 .DS_Store
 coverage
 test-results
