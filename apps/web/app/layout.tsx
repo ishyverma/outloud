@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Geist, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Header } from '@/components/header';
+import { TabBar } from '@/components/tab-bar';
 import { currentLearner, whoIs } from '@/lib/server/learner';
+import { streakOf } from '@/lib/server/learning';
 import './globals.css';
 import './arcade.css';
 
@@ -28,12 +30,14 @@ export const viewport: Viewport = {
 };
 
 // Runs before the first paint, so the page never flashes the wrong theme.
+// It also says whether solid 3D is worth trying here.
 // The time zone lets the server know when a learner's day starts.
-const THEME = `document.documentElement.dataset.theme=localStorage.getItem('outloud:theme')??(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.cookie='tz='+Intl.DateTimeFormat().resolvedOptions().timeZone+';path=/;max-age=31536000;samesite=lax'`;
+const THEME = `document.documentElement.dataset.theme=localStorage.getItem('outloud:theme')??(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.cookie='tz='+Intl.DateTimeFormat().resolvedOptions().timeZone+';path=/;max-age=31536000;samesite=lax';window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData)&&!(navigator.deviceMemory<3)&&(document.documentElement.dataset.gl='')`;
 
 export default async function Layout({ children }: { children: ReactNode }) {
   const id = await currentLearner().catch(() => undefined);
   const me = id ? await whoIs(id).catch(() => undefined) : undefined;
+  const streak = id ? await streakOf(id).catch(() => undefined) : undefined;
   return (
     <html
       lang="en"
@@ -44,8 +48,9 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME }} />
       </head>
       <body>
-        <Header me={me} />
+        <Header me={me} streak={streak?.streak} />
         {children}
+        <TabBar me={me} />
       </body>
     </html>
   );
