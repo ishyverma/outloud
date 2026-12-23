@@ -17,6 +17,7 @@
   --soft: #636369;
   --faint: #a0a0a6;
   --thick: #cdced6;
+  --streak: #c96f00;
   --good: #17784a;
   --bad: #c0332b;
   --bad-tint: #fdeeed;
@@ -41,6 +42,7 @@
   --soft: #a0a0a3;
   --faint: #5f5f63;
   --thick: #3a3a42;
+  --streak: #ffb02e;
   --good: #7fd6a4;
   --bad: #ed716a;
   --bad-tint: #2d1f1e;
@@ -69,6 +71,7 @@
   --color-text: var(--text);
   --color-soft: var(--soft);
   --color-faint: var(--faint);
+  --color-streak: var(--streak);
   --color-good: var(--good);
   --color-bad: var(--bad);
   --color-bad-tint: var(--bad-tint);
@@ -170,6 +173,11 @@
   }
   .btn-white {
     @apply rounded-full bg-white font-semibold text-ink;
+    box-shadow: 0 4px 0 rgb(6 11 58 / 0.28);
+  }
+  .btn-white:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 rgb(6 11 58 / 0.28);
   }
   .btn-quiet {
     @apply border border-line text-text hover:bg-raised;
@@ -606,86 +614,6 @@ a.tile:active {
     height: 120%;
     border-radius: 100% 0 0 100% / 50% 0 0 50%;
   }
-}
-
-/* The path. A snake of stops, six across, or three on a phone. */
-.path {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  row-gap: 1.75rem;
-}
-.stop {
-  position: relative;
-  grid-column: var(--col3);
-  grid-row: var(--row3);
-}
-.stop::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  background: var(--line);
-}
-.stop[data-to3="right"]::before,
-.stop[data-to3="left"]::before {
-  top: 38px;
-  width: 100%;
-  height: 4px;
-  left: 50%;
-}
-.stop[data-to3="left"]::before {
-  left: -50%;
-}
-.stop[data-to3="down"]::before {
-  /* Only in the gap between rows, so it never runs through the words. */
-  top: calc(100% + 3px);
-  left: calc(50% - 2px);
-  width: 4px;
-  height: calc(1.75rem - 6px);
-}
-.stop[data-done]::before {
-  background: var(--pip);
-}
-@media (width >= 48rem) {
-  .path {
-    grid-template-columns: repeat(6, 1fr);
-    row-gap: 2.5rem;
-  }
-  .stop {
-    grid-column: var(--col6);
-    grid-row: var(--row6);
-  }
-  .stop[data-to6]::before {
-    top: 38px;
-    left: 50%;
-    width: 100%;
-    height: 4px;
-  }
-  .stop[data-to6="left"]::before {
-    left: -50%;
-  }
-  .stop[data-to6="down"]::before {
-    top: calc(100% + 4px);
-    left: calc(50% - 2px);
-    width: 4px;
-    height: calc(2.5rem - 8px);
-  }
-  .stop[data-to6=""]::before {
-    display: none;
-  }
-}
-.stop-face {
-  transition: transform 0.2s var(--ease-bounce);
-}
-@media (hover: hover) {
-  .stop-face:hover {
-    transform: translateY(-3px);
-  }
-}
-.stop-face:active {
-  transform: scale(0.96);
-}
-.ring {
-  transition: stroke-dashoffset 0.5s var(--ease-smooth);
 }
 
 /* Pip's drawings. Arrows glide, because where they moved is the lesson. */
