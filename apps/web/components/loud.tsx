@@ -1,12 +1,13 @@
-import { Piece, Shower } from './pieces';
+import { Piece } from './pieces';
 import { Pip } from './pip';
 import { Seen } from './seen';
+import { ToyPit } from './toy-pit';
 
 /** The whole idea in two lines. The second one is louder. */
 export function Loud() {
   return (
     <Seen className="loud relative mt-24 overflow-hidden rounded-[2.25rem] bg-sky text-ink">
-      <Shower
+      <ToyPit
         pieces={[
           ['stack', 88, 9, 4.6, 10],
           ['coin', 73, 17, 3.2, -14],

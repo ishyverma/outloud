@@ -17,6 +17,7 @@ export function Pip({
   glasses = false,
   mic = false,
   still = false,
+  solid,
   className = 'size-40',
 }: {
   mood?: Mood;
@@ -29,6 +30,8 @@ export function Pip({
   mic?: boolean;
   /** Doesn't move. For small or repeated copies. */
   still?: boolean;
+  /** Toys bump into it. */
+  solid?: boolean;
   className?: string;
 }) {
   const id = `pip${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -176,7 +179,12 @@ export function Pip({
   }, [still]);
 
   return (
-    <span ref={box} aria-hidden="true" className={`relative block shrink-0 ${className}`}>
+    <span
+      ref={box}
+      aria-hidden="true"
+      data-solid={solid || undefined}
+      className={`relative block shrink-0 ${className}`}
+    >
       <PipArt
         id={id}
         mood={still ? mood : first}
