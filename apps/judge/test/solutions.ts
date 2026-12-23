@@ -150,4 +150,132 @@ class Solution {
   }
 }`,
   },
+  'mirror-the-mobile': {
+    python: `def mirror_mobile(root):
+    if root:
+        root.left, root.right = mirror_mobile(root.right), mirror_mobile(root.left)
+    return root
+`,
+    javascript: `function mirrorMobile(root) {
+  if (root) [root.left, root.right] = [mirrorMobile(root.right), mirrorMobile(root.left)];
+  return root;
+}`,
+    cpp: `class Solution {
+public:
+    TreeNode* mirrorMobile(TreeNode* root) {
+        if (!root) return root;
+        swap(root->left, root->right);
+        mirrorMobile(root->left);
+        mirrorMobile(root->right);
+        return root;
+    }
+};`,
+    java: `class Solution {
+    public TreeNode mirrorMobile(TreeNode root) {
+        if (root == null) return null;
+        TreeNode left = mirrorMobile(root.right);
+        root.right = mirrorMobile(root.left);
+        root.left = left;
+        return root;
+    }
+}`,
+  },
+  'merge-the-bookings': {
+    python: `def merge_bookings(bookings):
+    out = []
+    for s, e in sorted(bookings):
+        if out and s <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], e)
+        else:
+            out.append([s, e])
+    return out
+`,
+    javascript: `function mergeBookings(bookings) {
+  const out = [];
+  for (const [s, e] of bookings.sort((a, b) => a[0] - b[0])) {
+    const last = out.at(-1);
+    if (last && s <= last[1]) last[1] = Math.max(last[1], e);
+    else out.push([s, e]);
+  }
+  return out;
+}`,
+    cpp: `class Solution {
+public:
+    vector<vector<int>> mergeBookings(vector<vector<int>>& bookings) {
+        sort(bookings.begin(), bookings.end());
+        vector<vector<int>> out;
+        for (auto& b : bookings) {
+            if (!out.empty() && b[0] <= out.back()[1]) out.back()[1] = max(out.back()[1], b[1]);
+            else out.push_back(b);
+        }
+        return out;
+    }
+};`,
+    java: `import java.util.*;
+
+class Solution {
+    public int[][] mergeBookings(int[][] bookings) {
+        Arrays.sort(bookings, (a, b) -> Integer.compare(a[0], b[0]));
+        List<int[]> out = new ArrayList<>();
+        for (int[] b : bookings) {
+            int[] last = out.isEmpty() ? null : out.get(out.size() - 1);
+            if (last != null && b[0] <= last[1]) last[1] = Math.max(last[1], b[1]);
+            else out.add(b);
+        }
+        return out.toArray(new int[0][]);
+    }
+}`,
+  },
+  'all-tidy-brackets': {
+    python: `def all_tidy(pairs):
+    out = []
+    def go(s, o, c):
+        if len(s) == 2 * pairs:
+            out.append(s)
+        if o < pairs:
+            go(s + "(", o + 1, c)
+        if c < o:
+            go(s + ")", o, c + 1)
+    go("", 0, 0)
+    return out
+`,
+    javascript: `function allTidy(pairs) {
+  const out = [];
+  const go = (s, o, c) => {
+    if (s.length === 2 * pairs) out.push(s);
+    if (o < pairs) go(s + "(", o + 1, c);
+    if (c < o) go(s + ")", o, c + 1);
+  };
+  go("", 0, 0);
+  return out;
+}`,
+    cpp: `class Solution {
+    vector<string> out;
+    void go(string s, int o, int c, int n) {
+        if ((int)s.size() == 2 * n) out.push_back(s);
+        if (o < n) go(s + "(", o + 1, c, n);
+        if (c < o) go(s + ")", o, c + 1, n);
+    }
+public:
+    vector<string> allTidy(int pairs) {
+        out.clear();
+        go("", 0, 0, pairs);
+        return out;
+    }
+};`,
+    java: `import java.util.*;
+
+class Solution {
+    private void go(List<String> out, String s, int o, int c, int n) {
+        if (s.length() == 2 * n) out.add(s);
+        if (o < n) go(out, s + "(", o + 1, c, n);
+        if (c < o) go(out, s + ")", o, c + 1, n);
+    }
+    public String[] allTidy(int pairs) {
+        List<String> out = new ArrayList<>();
+        go(out, "", 0, 0, pairs);
+        return out.toArray(new String[0]);
+    }
+}`,
+  },
 };

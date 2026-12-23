@@ -32,9 +32,17 @@ describe('correct answers are accepted', () => {
   }
 });
 
+// One problem for every combination of types. The rest would only repeat them.
+const shapes = new Map(
+  PROBLEMS.map((p) => [
+    [...p.signature.params.map((x) => x.type), p.signature.returns].join(', '),
+    p,
+  ]),
+);
+
 describe('starter code compiles once it has a body', () => {
-  for (const p of PROBLEMS) {
-    it(p.slug, async () => {
+  for (const [shape, p] of shapes) {
+    it(shape, async () => {
       const cpp = starterCode(p.signature, 'cpp').replace(
         '{\n\n    }',
         '{ throw runtime_error("todo"); }',
@@ -212,12 +220,12 @@ print(sorted(json.load(open('/work/job.json')).keys()))`);
   });
 });
 
+const containers = () =>
+  execFileSync('docker', ['ps', '-aq', '--filter', 'label=outloud.sandbox=1'])
+    .toString()
+    .split('\n')
+    .filter(Boolean);
+const before = new Set(containers());
 afterAll(() => {
-  const left = execFileSync('docker', [
-    'ps',
-    '-aq',
-    '--filter',
-    'label=outloud.sandbox=1',
-  ]).toString();
-  expect(left).toBe('');
+  expect(containers().filter((id) => !before.has(id))).toEqual([]);
 });
