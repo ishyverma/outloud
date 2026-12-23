@@ -55,13 +55,15 @@ It is not for competitive programmers who want thousands of very hard problems, 
 - **Built.** Pip is an original character. Nothing in it is copied from another artist's design.
 - **Built.** The model picks a mood for each reply, which changes the face and the pace of the voice. The mouth follows the sound.
 - **Built.** Pip can draw: rows of values, moving arrows, tables and stacks, played one step at a time. A drawing that doesn't make sense is left out, not shown broken.
-- **Built.** A path through the patterns, points for solving, and a count of days in a row. Reading most of the answer first halves the points.
+- **Built.** One winding path through all 273 problems: a unit for each pattern, stops of four, a little game on the way and a star at the end. Nothing on it is locked. Points for solving, and a count of days in a row. Reading most of the answer first halves the points.
 - **Built.** Streak shields. A missed day uses one by itself, and seven days of practice earns another, up to two. They can't be bought.
 - **Built.** After any pattern game, every question again with its answer and the clue in its wording.
 - **Built.** Share a sprint score as a link. The friend gets the same questions, and those runs don't count for the leaderboard.
 - **Built.** Three questions to try on the front page before anything else, with no account.
 - **Built.** A twenty second film of Pip, drawn from the same vector by code in `apps/web/film`.
+- **Built.** A short welcome that asks why you are here and what you know, and suggests three things to do. The answers stay in the browser tab.
 - **Built.** Seven little games and a daily mix that is the same for everyone. A missed round comes back once at the end. Nothing runs out and nothing is sold.
+- **Built.** WebGL scenes for the toys, the chest, the streak flame and the stack tower. The models are made from the same drawings as the flat pieces, so there are no 3D files to keep. Without WebGL, with little memory, or with reduced motion or data saving on, the flat versions stay.
 - **Built.** Three quests a day. Finishing them opens a chest with one of 13 toys, which stand on a shelf and can be spun.
 - **Built.** The biggest celebration is kept for streaks of 3, 7, 14, 30 days and so on.
 - Little games are marked in the browser, so they count for points and streaks but never for a ranking.
