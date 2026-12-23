@@ -8,6 +8,7 @@ Learn data structures and algorithms by talking them through. A tutor listens an
 - **Keep going** with a path through 17 patterns, points, a daily streak with shields for the days you miss, and a quick game of guessing the pattern.
 - **See the smallest test that breaks your code**, and how its running time grows once it passes.
 - **Duel** other people live: name the pattern faster, or solve the same problem first. Ratings, six leagues, leaderboards, a daily problem, a 60 second sprint and badges. If nobody is free you play a computer, which always says so. Every game ends with the answers.
+- **Play little games** that train one idea each: find the bug, put a program in order, find a hidden number in four flips, push and pop a tower, walk a tree, race for the right Big O. A daily mix, three quests and a chest with a toy in it.
 - **Practise interviews** in the style of Amazon, Google, Meta or Microsoft. The report backs its scores with your own words, and a program checks the quotes.
 - **Review** what you solved just before you would forget it.
 

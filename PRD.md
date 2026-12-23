@@ -61,6 +61,10 @@ It is not for competitive programmers who want thousands of very hard problems, 
 - **Built.** Share a sprint score as a link. The friend gets the same questions, and those runs don't count for the leaderboard.
 - **Built.** Three questions to try on the front page before anything else, with no account.
 - **Built.** A twenty second film of Pip, drawn from the same vector by code in `apps/web/film`.
+- **Built.** Seven little games and a daily mix that is the same for everyone. A missed round comes back once at the end. Nothing runs out and nothing is sold.
+- **Built.** Three quests a day. Finishing them opens a chest with one of 13 toys, which stand on a shelf and can be spun.
+- **Built.** The biggest celebration is kept for streaks of 3, 7, 14, 30 days and so on.
+- Little games are marked in the browser, so they count for points and streaks but never for a ranking.
 - **Built.** Guess the pattern: five short questions. Two patterns that could both be right are never offered together.
 - Points and streaks never lock anything, and nothing nags a learner who takes a day off.
 
