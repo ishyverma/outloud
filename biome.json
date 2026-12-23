@@ -1,7 +1,15 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!packages/db/migrations", "!**/fonts", "!**/public/ort"] },
+  "files": {
+    "includes": [
+      "**",
+      "!packages/db/migrations",
+      "!**/fonts",
+      "!**/public/ort",
+      "!apps/web/components/stageshow"
+    ]
+  },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "single", "semicolons": "always" } },
   "css": { "parser": { "tailwindDirectives": true } },
