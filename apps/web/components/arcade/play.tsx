@@ -1,10 +1,10 @@
 'use client';
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GAMES, type GameId, type Round, roundsFor } from '@/lib/arcade/rounds';
 import type { Mood } from '@/lib/moods';
 import { sounds } from '@/lib/sounds';
 import { Mute, Sound } from '../icons';
+import { Leave } from '../leave';
 import { Piece } from '../pieces';
 import { Pip } from '../pip';
 import { Prose } from '../prose';
@@ -19,17 +19,28 @@ import {
   WalkRound,
 } from './rounds';
 
+/** What to do, in as few words as possible. */
+const TODO: Record<Round['kind'], string> = {
+  match: 'Match the pairs',
+  bug: 'Tap the broken line',
+  order: 'Put it in order',
+  find: 'Find the number',
+  stack: 'Push or pop?',
+  walk: 'Visit every node',
+  race: 'How fast is it?',
+};
 function ask(r: Round): string {
   if (r.kind === 'match') return `${r.ask}.`;
-  if (r.kind === 'bug') return `${r.bug.goal} One line breaks it. Which one?`;
-  if (r.kind === 'order') return `${r.program.goal} Put the lines in order.`;
+  if (r.kind === 'bug')
+    return `It should do this: ${r.bug.goal.charAt(0).toLowerCase()}${r.bug.goal.slice(1)}`;
+  if (r.kind === 'order') return r.program.goal;
   if (r.kind === 'find') return 'The cards are sorted. You get four flips.';
   if (r.kind === 'stack') return 'An opening bracket goes on the tower. What does each one do?';
   if (r.kind === 'race') return 'As n grows, how fast does the work grow?';
   return {
-    level: 'Breadth first: level by level, left to right. Tap them in order.',
-    pre: 'Depth first: the node, then its left side, then its right. Tap them in order.',
-    in: 'In order: the left side, the node, then the right side. Tap them in order.',
+    level: 'Breadth first: level by level, left to right.',
+    pre: 'Depth first: the node, then its left side, then its right.',
+    in: 'In order: the left side, the node, then the right side.',
   }[r.how];
 }
 
@@ -135,20 +146,34 @@ function Run({
         : 'happy'
       : 'caring';
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-2 pb-56 sm:px-6">
+    <main className="mx-auto max-w-2xl px-4 pt-5 pb-56 sm:px-6 sm:pt-8">
       <div className="flex items-center gap-4">
-        <Link href="/games" aria-label="Leave the game" className="link -m-2 p-2 text-xl">
-          ✕
-        </Link>
+        <Leave to="/games" begun={at > 0 || Boolean(verdict)} left={rounds.length - settled} />
         <div
-          className="gauge flex-1"
+          className="gauge h-[1.150rem]! flex-1"
+          data-fire={combo >= 3 || undefined}
           role="progressbar"
           aria-label="Progress"
           aria-valuenow={settled}
           aria-valuemin={0}
           aria-valuemax={rounds.length}
         >
-          <span style={{ ['--at' as string]: Math.max(0.05, settled / rounds.length) }} />
+          <span
+            className="gauge-fill"
+            style={{ ['--at' as string]: Math.max(0.05, settled / rounds.length) }}
+          />
+          {combo >= 3 &&
+            [0, 1, 2, 3, 4].map((i) => (
+              <i
+                key={i}
+                className="spark"
+                aria-hidden="true"
+                style={{
+                  ['--i' as string]: i,
+                  ['--at' as string]: settled / rounds.length,
+                }}
+              />
+            ))}
         </div>
         <span
           className={`flex w-12 items-center gap-1 font-display text-xl font-extrabold tabular-nums transition-opacity ${combo > 1 ? '' : 'opacity-25'}`}
@@ -174,9 +199,12 @@ function Run({
       </div>
 
       <h1 className="sr-only">{GAMES[game].name}</h1>
-      <div className="mt-4 flex items-end gap-2">
+      <h2 key={round.key} className="arrive mt-6 text-[1.75rem] font-extrabold sm:text-[2.1rem]">
+        {TODO[round.kind]}
+      </h2>
+      <div className="mt-1 flex items-end gap-2">
         <Pip mood={mood} className="-ml-3 size-28 sm:size-32" />
-        <div className="say relative mb-7 rounded-2xl bg-raised px-4 py-3">
+        <div className="say say-line relative mb-7 rounded-2xl border-2 border-line bg-bg px-4 py-3">
           {now.again && (
             <p className="mb-0.5 text-[13px] font-semibold text-pip-text">
               This one got away. Once more.
