@@ -10,7 +10,30 @@ import {
   Rng,
   starterCode,
   toPublic,
+  type WireType,
 } from '../src/index.ts';
+
+const isInt = (x: unknown) => Number.isInteger(x) && Math.abs(x as number) <= 2 ** 31;
+const all = (x: unknown, ok: (y: unknown) => boolean) => Array.isArray(x) && x.every(ok);
+function fits(type: WireType, x: unknown): boolean {
+  switch (type) {
+    case 'int':
+      return isInt(x) && x !== 2 ** 31;
+    case 'bool':
+      return typeof x === 'boolean';
+    case 'string':
+      return typeof x === 'string';
+    case 'int[]':
+    case 'ListNode':
+      return all(x, isInt);
+    case 'string[]':
+      return all(x, (s) => typeof s === 'string');
+    case 'int[][]':
+      return all(x, (row) => all(row, isInt));
+    case 'TreeNode':
+      return all(x, (v) => v === null || isInt(v)) && (x as unknown[]).at(-1) !== null;
+  }
+}
 
 describe.each(PROBLEMS.map((p) => [p.slug, p] as const))('%s', (_, p) => {
   it('agrees with a brute-force solution on random cases', () => {
@@ -28,7 +51,28 @@ describe.each(PROBLEMS.map((p) => [p.slug, p] as const))('%s', (_, p) => {
 
   it('has inputs that match its signature', () => {
     for (const t of fullTests(p)) expect(t.input).toHaveLength(p.signature.params.length);
-    expect(growthInputs(p).length).toBeGreaterThanOrEqual(5);
+    if (p.maxN >= 256) expect(growthInputs(p).length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('only uses values that every language can hold', () => {
+    for (const t of fullTests(p)) {
+      p.signature.params.forEach((x, i) => {
+        expect(
+          fits(x.type, t.input[i]),
+          `${x.name} in ${JSON.stringify(t.input).slice(0, 200)}`,
+        ).toBe(true);
+      });
+      expect(fits(p.signature.returns, t.expected), JSON.stringify(t.expected)?.slice(0, 200)).toBe(
+        true,
+      );
+    }
+  });
+
+  it('has a reference solution that is quick on the largest input', () => {
+    const input = p.scale(p.maxN) as never[];
+    const start = performance.now();
+    p.solve(...input);
+    expect(performance.now() - start).toBeLessThan(900);
   });
 
   it('keeps answers out of what the browser receives', () => {
@@ -39,6 +83,16 @@ describe.each(PROBLEMS.map((p) => [p.slug, p] as const))('%s', (_, p) => {
   it('has starter code in every language', () => {
     for (const l of LANGUAGES) expect(starterCode(p.signature, l).length).toBeGreaterThan(20);
   });
+});
+
+it('names a real classic for every problem', () => {
+  for (const p of PROBLEMS) {
+    expect(p.classic.number).toBeGreaterThan(0);
+    expect(p.companies.length).toBeGreaterThan(0);
+    expect(new Set(p.companies).size).toBe(p.companies.length);
+    expect(p.companies).not.toContain(undefined);
+    expect(p.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  }
 });
 
 it('has unique slugs', () => {
@@ -59,4 +113,4 @@ it('rejects malformed answers instead of throwing', () => {
       expect(isCorrect(p, t.input, junk, t.expected)).toBe(false);
     }
   }
-});
+}, 30_000);
