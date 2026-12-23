@@ -1,11 +1,10 @@
-import type { Problem } from '../types.ts';
+import type { ProblemDraft } from '../types.ts';
 
-export const exactChange: Problem = {
+export const exactChange: ProblemDraft = {
   slug: 'exact-change',
   title: 'Exact change',
   difficulty: 'Medium',
   pattern: 'Dynamic programming',
-  companies: ['amazon', 'google', 'microsoft'],
   statement: `A vending machine has an unlimited supply of each coin in \`coins\`. Return the fewest coins that add up to exactly \`amount\`, or \`-1\` if it can't be done.`,
   constraints: ['1 ≤ coins.length ≤ 12', '1 ≤ coins[i] ≤ 1,000,000', '0 ≤ amount ≤ 20,000'],
   signature: {
@@ -64,12 +63,11 @@ Use a real "impossible" value. A large integer maximum overflows in C++ and Java
   complexity: { time: 'O(amount × coins)', space: 'O(amount)' },
 };
 
-export const risingRatings: Problem = {
+export const risingRatings: ProblemDraft = {
   slug: 'rising-ratings',
   title: 'Rising ratings',
   difficulty: 'Medium',
   pattern: 'Dynamic programming',
-  companies: ['google', 'microsoft'],
   statement: `\`ratings\` lists a player's rating after each match. Delete as few matches as you like, keeping the order of the rest, so that the remaining ratings are **strictly increasing**.
 
 Return the largest number of matches you can keep.`,
@@ -115,12 +113,11 @@ Return the largest number of matches you can keep.`,
   complexity: { time: 'O(n log n)', space: 'O(n)' },
 };
 
-export const typoDistance: Problem = {
+export const typoDistance: ProblemDraft = {
   slug: 'typo-distance',
   title: 'Typo distance',
   difficulty: 'Hard',
   pattern: 'Dynamic programming',
-  companies: ['google', 'amazon', 'microsoft'],
   statement: `A spell checker measures how far \`typed\` is from \`meant\`. One edit inserts a letter, deletes a letter, or replaces a letter with another.
 
 Return the fewest edits that turn \`typed\` into \`meant\`.`,
@@ -191,12 +188,11 @@ The first row and column count pure insertions and deletions. Each row needs onl
   complexity: { time: 'O(typed × meant)', space: 'O(meant)' },
 };
 
-export const splitHashtag: Problem = {
+export const splitHashtag: ProblemDraft = {
   slug: 'split-the-hashtag',
   title: 'Split the hashtag',
   difficulty: 'Medium',
   pattern: 'Dynamic programming',
-  companies: ['meta', 'amazon', 'google'],
   statement: `A hashtag drops the spaces between words. Given \`tag\` and a dictionary \`words\`, return whether \`tag\` can be split completely into dictionary words. A word may be used more than once.`,
   constraints: [
     '1 ≤ tag.length ≤ 2,000',

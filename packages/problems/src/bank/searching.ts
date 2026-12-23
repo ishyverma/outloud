@@ -1,11 +1,10 @@
-import type { Problem } from '../types.ts';
+import type { ProblemDraft } from '../types.ts';
 
-export const rotatedShelf: Problem = {
+export const rotatedShelf: ProblemDraft = {
   slug: 'the-shifted-shelf',
   title: 'The shifted shelf',
   difficulty: 'Medium',
   pattern: 'Binary search',
-  companies: ['amazon', 'google', 'meta', 'microsoft'],
   statement: `Files stood in increasing order of ID until someone moved a block from the front to the back. So \`[1, 3, 5, 8]\` might now be \`[5, 8, 1, 3]\`. All IDs are different.
 
 Return the position of \`wanted\`, or \`-1\` if it is missing. Aim for **O(log n)**.`,
@@ -65,12 +64,11 @@ Use \`<=\` when comparing \`ids[lo]\` with \`ids[mid]\`. With two elements left,
   complexity: { time: 'O(log n)', space: 'O(1)' },
 };
 
-export const smallestTruck: Problem = {
+export const smallestTruck: ProblemDraft = {
   slug: 'smallest-truck',
   title: 'The smallest truck',
   difficulty: 'Medium',
   pattern: 'Binary search',
-  companies: ['amazon', 'google'],
   statement: `Parcels leave a depot **in the given order**, one truckload a day. \`weights[i]\` is the weight of parcel \`i\`. A day's load can't exceed the truck's capacity.
 
 Return the smallest capacity that clears the depot within \`days\` days.`,
@@ -150,12 +148,11 @@ The lower bound is the heaviest parcel, not 1. Below that, one parcel can never 
   complexity: { time: 'O(n log W), W the total weight', space: 'O(1)' },
 };
 
-export const kthLoudest: Problem = {
+export const kthLoudest: ProblemDraft = {
   slug: 'kth-loudest',
   title: 'Kth loudest',
   difficulty: 'Medium',
   pattern: 'Heaps',
-  companies: ['meta', 'amazon', 'microsoft'],
   statement: `\`levels\` holds sound readings in no particular order. Return the \`k\`-th loudest reading. Repeated readings each count, so in \`[9, 9, 4]\` the second loudest is \`9\`.`,
   constraints: ['1 ≤ k ≤ levels.length ≤ 200,000', '−1,000,000 ≤ levels[i] ≤ 1,000,000'],
   signature: {
@@ -197,12 +194,11 @@ export const kthLoudest: Problem = {
   complexity: { time: 'O(n log k)', space: 'O(k)' },
 };
 
-export const mergeBookings: Problem = {
+export const mergeBookings: ProblemDraft = {
   slug: 'one-room-many-bookings',
   title: 'One room, many bookings',
   difficulty: 'Medium',
   pattern: 'Intervals',
-  companies: ['google', 'meta', 'amazon', 'microsoft'],
   statement: `Each booking is \`[start, end]\`, both included. Combine every group of bookings that overlap **or touch at an endpoint**, and return the combined bookings sorted by start.`,
   constraints: ['1 ≤ bookings.length ≤ 50,000', '0 ≤ start ≤ end ≤ 1,000,000'],
   signature: {

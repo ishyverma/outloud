@@ -1,11 +1,10 @@
-import type { Problem } from '../types.ts';
+import type { ProblemDraft } from '../types.ts';
 
-export const freshPlaylist: Problem = {
+export const freshPlaylist: ProblemDraft = {
   slug: 'no-repeats-playlist',
   title: 'No-repeats playlist',
   difficulty: 'Medium',
   pattern: 'Sliding window',
-  companies: ['amazon', 'google', 'meta', 'microsoft'],
   statement: `A radio log is a string in which each character is a song. Return the length of the longest unbroken part of the log where **no song repeats**.`,
   constraints: ['0 ≤ log.length ≤ 200,000', 'Printable ASCII characters'],
   signature: { name: 'longestFreshRun', params: [{ name: 'log', type: 'string' }], returns: 'int' },
@@ -48,12 +47,11 @@ export const freshPlaylist: Problem = {
   complexity: { time: 'O(n)', space: 'O(alphabet)' },
 };
 
-export const exactTotals: Problem = {
+export const exactTotals: ProblemDraft = {
   slug: 'stretches-that-hit-the-target',
   title: 'Stretches that hit the target',
   difficulty: 'Medium',
   pattern: 'Arrays and hashing',
-  companies: ['meta', 'google'],
   statement: `\`steps[i]\` is the change in a lift's floor on move \`i\`. Count the unbroken stretches of moves whose changes add up to exactly \`target\`.`,
   constraints: [
     '1 ≤ steps.length ≤ 200,000',
@@ -112,12 +110,11 @@ Seed the map with \`{0: 1}\` for the empty prefix, or you will miss every stretc
   complexity: { time: 'O(n)', space: 'O(n)' },
 };
 
-export const rainTanks: Problem = {
+export const rainTanks: ProblemDraft = {
   slug: 'rain-between-rooftops',
   title: 'Rain between rooftops',
   difficulty: 'Hard',
   pattern: 'Two pointers',
-  companies: ['amazon', 'google', 'meta'],
   statement: `\`roofs[i]\` is the height of a building one metre wide, with the buildings standing side by side. After heavy rain, water settles wherever there is a taller building on both sides.
 
 Return how many square metres of water the skyline holds.`,
@@ -165,12 +162,11 @@ To drop the arrays, start a pointer at each end and move the **lower** one. If t
   complexity: { time: 'O(n)', space: 'O(1)' },
 };
 
-export const nestedLabels: Problem = {
+export const nestedLabels: ProblemDraft = {
   slug: 'packing-labels',
   title: 'Packing labels',
   difficulty: 'Easy',
   pattern: 'Stack',
-  companies: ['amazon', 'meta', 'microsoft'],
   statement: `A packing machine prints an opening mark when it starts a container and a closing mark when it seals it: \`()\` for bags, \`[]\` for boxes, \`{}\` for crates. A container has to be sealed before the one around it.
 
 Given the printed \`marks\`, return whether everything was opened and sealed correctly.`,
@@ -229,12 +225,11 @@ Given the printed \`marks\`, return whether everything was opened and sealed cor
   complexity: { time: 'O(n)', space: 'O(n)' },
 };
 
-export const warmerDay: Problem = {
+export const warmerDay: ProblemDraft = {
   slug: 'waiting-for-a-warmer-day',
   title: 'Waiting for a warmer day',
   difficulty: 'Medium',
   pattern: 'Stack',
-  companies: ['amazon', 'google', 'meta'],
   statement: `\`temps[i]\` is the temperature on day \`i\`. For every day, return how many days you wait until a **strictly warmer** one. Use \`0\` if no later day is warmer.`,
   constraints: ['1 ≤ temps.length ≤ 200,000', '−200,000 ≤ temps[i] ≤ 200,000'],
   signature: { name: 'daysToWait', params: [{ name: 'temps', type: 'int[]' }], returns: 'int[]' },

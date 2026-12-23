@@ -1,56 +1,11 @@
-import type { Rng } from '../rng.ts';
-import type { Problem } from '../types.ts';
+import type { ProblemDraft } from '../types.ts';
+import { build, fullTree, type Node, randomTree, type Tree } from './kit.ts';
 
-type Tree = (number | null)[];
-
-/** Level-order array with nulls, trailing nulls removed. */
-function randomTree(r: Rng, size: number): Tree {
-  if (size === 0) return [];
-  const out: Tree = [r.int(-9, 9)];
-  let open = 2;
-  let made = 1;
-  while (open > 0 && made < size) {
-    open--;
-    if (r.int(0, 3)) {
-      out.push(r.int(-9, 9));
-      made++;
-      open += 2;
-    } else out.push(null);
-  }
-  while (out.at(-1) === null) out.pop();
-  return out;
-}
-
-interface Node {
-  val: number;
-  left?: Node;
-  right?: Node;
-}
-function build(a: Tree): Node | undefined {
-  if (a.length === 0) return undefined;
-  const root: Node = { val: a[0] as number };
-  const queue = [root];
-  let i = 1;
-  for (let head = 0; i < a.length; head++) {
-    const node = queue[head] as Node;
-    for (const side of ['left', 'right'] as const) {
-      const v = a[i++];
-      if (v !== null && v !== undefined) {
-        node[side] = { val: v };
-        queue.push(node[side]);
-      }
-    }
-  }
-  return root;
-}
-const fullTree = (n: number): Tree => Array.from({ length: n }, (_, i) => i % 1000);
-
-export const reverseConvoy: Problem = {
+export const reverseConvoy: ProblemDraft = {
   slug: 'turn-the-convoy-around',
   title: 'Turn the convoy around',
   difficulty: 'Easy',
   pattern: 'Linked list',
-  companies: ['amazon', 'microsoft', 'meta'],
   statement: `A convoy is a singly linked list in which each truck knows only the truck behind it. Turn the convoy around **by relinking the nodes** and return the new head. The list may be empty.`,
   constraints: ['0 ≤ number of nodes ≤ 50,000', '−1,000,000 ≤ node value ≤ 1,000,000'],
   signature: {
@@ -77,12 +32,11 @@ The recursive version is short but uses O(n) stack, which overflows on long list
   complexity: { time: 'O(n)', space: 'O(1)' },
 };
 
-export const rightSkyline: Problem = {
+export const rightSkyline: ProblemDraft = {
   slug: 'view-from-the-right',
   title: 'View from the right',
   difficulty: 'Medium',
   pattern: 'Trees',
-  companies: ['meta', 'amazon'],
   statement: `Stand to the right of a binary tree and look left. On each level you see only the rightmost node. Return the values you see, from top to bottom.`,
   constraints: ['0 ≤ number of nodes ≤ 50,000', '−1,000 ≤ node value ≤ 1,000'],
   signature: {
@@ -133,12 +87,11 @@ A depth-first walk that visits the right child first also works: the first node 
   complexity: { time: 'O(n)', space: 'O(width)' },
 };
 
-export const orderedTree: Problem = {
+export const orderedTree: ProblemDraft = {
   slug: 'is-the-index-intact',
   title: 'Is the index intact?',
   difficulty: 'Medium',
   pattern: 'Trees',
-  companies: ['amazon', 'microsoft', 'meta'],
   statement: `A database stores an index as a binary search tree. For every node, **all** values in its left subtree must be strictly smaller and **all** values in its right subtree strictly larger.
 
 Return whether the index is intact. An empty index is intact.`,

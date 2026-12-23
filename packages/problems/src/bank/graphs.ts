@@ -1,4 +1,4 @@
-import type { Problem } from '../types.ts';
+import type { ProblemDraft } from '../types.ts';
 
 const around = [
   [0, 1],
@@ -7,12 +7,11 @@ const around = [
   [-1, 0],
 ] as const;
 
-export const lakes: Problem = {
+export const lakes: ProblemDraft = {
   slug: 'count-the-lakes',
   title: 'Count the lakes',
   difficulty: 'Medium',
   pattern: 'Graphs',
-  companies: ['amazon', 'google', 'meta', 'microsoft'],
   statement: `A satellite image is a grid where \`1\` is water and \`0\` is land. Water cells that share a **side** belong to the same lake; touching at a corner doesn't count.
 
 Return the number of lakes.`,
@@ -106,12 +105,11 @@ Mark a cell when you **add** it to the queue or stack, not when you take it out.
   complexity: { time: 'O(rows × columns)', space: 'O(rows × columns)' },
 };
 
-export const warehouseRobot: Problem = {
+export const warehouseRobot: ProblemDraft = {
   slug: 'robot-to-the-dock',
   title: 'Robot to the dock',
   difficulty: 'Medium',
   pattern: 'Graphs',
-  companies: ['amazon', 'google'],
   statement: `A robot starts in the top-left cell of a warehouse and must reach the dock in the bottom-right cell. \`0\` is open floor and \`1\` is a shelf. It moves one cell up, down, left or right at a time.
 
 Return the fewest moves needed, or \`-1\` if it can't get there. The start or the dock may itself be blocked.`,
@@ -208,12 +206,11 @@ If moves had different costs, you would switch to Dijkstra. That is a common fol
   complexity: { time: 'O(rows × columns)', space: 'O(rows × columns)' },
 };
 
-export const buildOrder: Problem = {
+export const buildOrder: ProblemDraft = {
   slug: 'build-order',
   title: 'Build order',
   difficulty: 'Medium',
   pattern: 'Graphs',
-  companies: ['google', 'amazon', 'meta', 'microsoft'],
   statement: `A project has \`n\` packages numbered \`0\` to \`n - 1\`. Each entry \`[a, b]\` in \`needs\` says package \`a\` needs package \`b\` built first.
 
 Return an order that builds everything. **Any valid order is accepted.** If the packages need each other in a circle, return an empty list.`,

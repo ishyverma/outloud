@@ -1,11 +1,10 @@
-import type { Problem } from '../types.ts';
+import type { ProblemDraft } from '../types.ts';
 
-export const pairForBudget: Problem = {
+export const pairForBudget: ProblemDraft = {
   slug: 'spend-the-gift-card',
   title: 'Spend the gift card',
   difficulty: 'Easy',
   pattern: 'Arrays and hashing',
-  companies: ['amazon', 'google', 'meta', 'microsoft'],
   statement: `A gift card holds exactly \`budget\` rupees and must be emptied in one purchase of **two different items**. \`prices[i]\` is the price of item \`i\`.
 
 Return the indices of two items whose prices add up to \`budget\`. If several pairs work, any one is accepted, in either order. If none works, return an empty list.`,
@@ -75,12 +74,11 @@ Return the indices of two items whose prices add up to \`budget\`. If several pa
   complexity: { time: 'O(n)', space: 'O(n)' },
 };
 
-export const everyoneElse: Problem = {
+export const everyoneElse: ProblemDraft = {
   slug: 'everyone-but-me',
   title: 'Everyone but me',
   difficulty: 'Medium',
   pattern: 'Arrays and hashing',
-  companies: ['amazon', 'meta', 'microsoft'],
   statement: `Each machine on a line multiplies throughput by \`factors[i]\`. For planned maintenance, you need to know the line's total multiplier with each machine removed.
 
 Return a list where position \`i\` holds the product of every factor **except** \`factors[i]\`. Do it **without division**, because a factor can be zero.`,
@@ -127,12 +125,11 @@ Return a list where position \`i\` holds the product of every factor **except** 
   complexity: { time: 'O(n)', space: 'O(1) beyond the output' },
 };
 
-export const bestStreak: Problem = {
+export const bestStreak: ProblemDraft = {
   slug: 'best-streak-on-the-ledger',
   title: 'Best streak on the ledger',
   difficulty: 'Medium',
   pattern: 'Dynamic programming',
-  companies: ['amazon', 'microsoft'],
   statement: `\`days[i]\` is a shop's profit on day \`i\`, negative for a loss. Pick one unbroken stretch of at least one day.
 
 Return the largest total profit any stretch can have.`,
@@ -177,12 +174,11 @@ Starting \`best\` at 0 is the classic bug: it returns 0 when every day is a loss
   complexity: { time: 'O(n)', space: 'O(1)' },
 };
 
-export const commonBadges: Problem = {
+export const commonBadges: ProblemDraft = {
   slug: 'busiest-badges',
   title: 'Busiest badges',
   difficulty: 'Medium',
   pattern: 'Heaps',
-  companies: ['amazon', 'meta', 'google'],
   statement: `A door logs a badge number each time it opens. Return the \`k\` badge numbers that appear most often, most frequent first. When two badges are tied, the **smaller number** comes first.`,
   constraints: [
     '1 ≤ log.length ≤ 200,000',
