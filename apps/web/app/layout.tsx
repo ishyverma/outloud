@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Header } from '@/components/header';
 import { currentLearner, whoIs } from '@/lib/server/learner';
 import './globals.css';
+import './arcade.css';
 
 const sans = Geist({ subsets: ['latin'], variable: '--font-geist' });
 const display = Bricolage_Grotesque({
