@@ -15,6 +15,7 @@ export async function enqueue(job: {
   source: string;
   kind: 'run' | 'submit';
   interviewId?: string;
+  duelId?: string;
 }): Promise<string> {
   const mine = eq(submissions.learnerId, job.learnerId);
   const [[waiting], [recent], [total]] = await Promise.all([
