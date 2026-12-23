@@ -215,6 +215,26 @@ export const sprints = pgTable(
   (t) => [index().on(t.startedAt, t.score), index().on(t.learnerId, t.score)],
 );
 
+/** Little games someone finished. Marked in the browser, so they never count for a ranking. */
+export const plays = pgTable(
+  'plays',
+  {
+    id: id(),
+    learnerId: uuid('learner_id')
+      .notNull()
+      .references(() => learners.id, { onDelete: 'cascade' }),
+    game: text().notNull(),
+    /** The learner's own calendar day. */
+    day: text().notNull(),
+    right: integer().notNull(),
+    total: integer().notNull(),
+    combo: integer().notNull(),
+    ms: integer().notNull(),
+    at: at('at').notNull().defaultNow(),
+  },
+  (t) => [index().on(t.learnerId, t.day)],
+);
+
 /** One problem a day, the same for everyone. Timed from when it is opened. */
 export const dailyRuns = pgTable(
   'daily_runs',
