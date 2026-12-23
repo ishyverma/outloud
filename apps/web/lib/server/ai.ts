@@ -1,7 +1,8 @@
 import 'server-only';
-import { spawn } from 'node:child_process';
+import { type ChildProcessByStdio, spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { createInterface } from 'node:readline';
+import type { Readable, Writable } from 'node:stream';
 import { HttpError } from './http';
 
 export interface Turn {
@@ -19,29 +20,23 @@ const MAX_AT_ONCE = Number(process.env.AI_CONCURRENCY ?? 2);
 let active = 0;
 
 /**
- * Runs the owner's own Claude Code, signed in with their own plan.
+ * Starts the owner's own Claude Code, signed in with their own plan.
  *
  * Anthropic's terms allow that for the account holder and forbid passing other
  * people's requests through it, so this provider answers this machine only.
  * A public site needs AI_PROVIDER=openai or an API key.
  */
-async function* claudeCode({ system, turns, signal }: Ask): AsyncGenerator<string> {
+function startClaude(system: string): Ready {
   const child = spawn(
     'claude',
     [
-      ...['--print', '--output-format', 'stream-json', '--verbose', '--include-partial-messages'],
-      ...['--model', process.env.AI_MODEL || 'claude-opus-5-5', '--effort', 'low'],
+      ...['--print', '--input-format', 'stream-json', '--output-format', 'stream-json'],
+      ...['--verbose', '--include-partial-messages'],
+      ...['--model', process.env.AI_MODEL || 'claude-opus-5-6', '--effort', 'low'],
       // No tools, settings, plugins or saved sessions. It can only write text back,
       // whatever the learner's code or messages ask it to do.
-      ...[
-        '--tools',
-        '',
-        '--strict-mcp-config',
-        '--setting-sources',
-        '',
-        '--disable-slash-commands',
-      ],
-      ...['--no-session-persistence', '--system-prompt', system],
+      ...['--tools', '', '--strict-mcp-config', '--setting-sources', ''],
+      ...['--disable-slash-commands', '--no-session-persistence', '--system-prompt', system],
     ],
     {
       cwd: tmpdir(),
@@ -52,35 +47,77 @@ async function* claudeCode({ system, turns, signal }: Ask): AsyncGenerator<strin
         USER: process.env.USER,
         NODE_ENV: process.env.NODE_ENV,
       },
-      signal,
       stdio: ['pipe', 'pipe', 'pipe'],
     },
   );
-  let failure: string | undefined;
+  const ready: Ready = { system, child };
   child.on('error', (e: NodeJS.ErrnoException) => {
-    failure =
+    ready.failure =
       e.code === 'ENOENT'
         ? 'Claude Code is not installed. Install it, then run `claude` to sign in.'
         : e.message;
   });
+  child.on('exit', () => {
+    if (shared.outloudReady === ready) shared.outloudReady = undefined;
+  });
   child.stdin.on('error', () => {});
   child.stderr.resume();
-  child.stdin.end(
-    turns.map((t) => `<${t.role}>\n${t.content}\n</${t.role}>`).join('\n\n') +
-      '\n\nWrite only the next assistant message, without tags.',
-  );
+  return ready;
+}
+
+interface Ready {
+  system: string;
+  child: ChildProcessByStdio<Writable, Readable, Readable>;
+  failure?: string;
+  timer?: NodeJS.Timeout;
+}
+// Kept across reloads in development, so no process is left behind.
+const shared = globalThis as { outloudReady?: Ready };
+const IDLE_MS = 4 * 60_000;
+
+/**
+ * Starting Claude Code takes about a second, which is too long in a conversation.
+ * So the next one starts early and waits for its question.
+ */
+function keepReady(system: string) {
+  if (shared.outloudReady?.system === system) {
+    shared.outloudReady.timer?.refresh();
+    return;
+  }
+  shared.outloudReady?.child.kill();
+  const next = startClaude(system);
+  next.timer = setTimeout(() => next.child.kill(), IDLE_MS);
+  next.timer.unref();
+  shared.outloudReady = next;
+}
+
+async function* claudeCode({ system, turns, signal }: Ask): AsyncGenerator<string> {
+  const waiting = shared.outloudReady;
+  const mine = waiting?.system === system ? waiting : startClaude(system);
+  if (mine === waiting) shared.outloudReady = undefined;
+  clearTimeout(mine.timer);
+  const { child } = mine;
+  const stop = () => child.kill();
+  signal.addEventListener('abort', stop, { once: true });
+  const content = `${turns.map((t) => `<${t.role}>\n${t.content}\n</${t.role}>`).join('\n\n')}
+
+Write only the next assistant message, without tags.`;
+  child.stdin.end(`${JSON.stringify({ type: 'user', message: { role: 'user', content } })}\n`);
   try {
     for await (const line of createInterface({ input: child.stdout })) {
       const m = JSON.parse(line);
       const delta = m.type === 'stream_event' && m.event?.delta;
       if (delta?.type === 'text_delta') yield delta.text;
-      if (m.type === 'result' && m.is_error)
-        failure = String(m.result ?? 'Claude could not answer.');
+      if (m.type === 'result') {
+        if (m.is_error) mine.failure = String(m.result ?? 'Claude could not answer.');
+        break;
+      }
     }
   } finally {
+    signal.removeEventListener('abort', stop);
     child.kill();
   }
-  if (failure && !signal.aborted) throw new HttpError(502, failure);
+  if (mine.failure && !signal.aborted) throw new HttpError(502, mine.failure);
 }
 
 /** Any server with an OpenAI-style chat endpoint, such as Ollama, vLLM or Groq. */
@@ -136,6 +173,11 @@ function pick(req: Request): Provider {
     default:
       throw new HttpError(503, 'The AI tutor is off. Written hints and the judge still work.');
   }
+}
+
+/** Gets the tutor ready to answer this kind of question quickly. Safe to call often. */
+export function prepare(req: Request, system: string) {
+  if (process.env.AI_PROVIDER === 'claude-code' && pick(req) === claudeCode) keepReady(system);
 }
 
 export async function* ask(req: Request, a: Omit<Ask, 'signal'>): AsyncGenerator<string> {
