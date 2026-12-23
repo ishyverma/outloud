@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { Workspace } from '@/components/workspace';
 import { db } from '@/lib/server/db';
 import { currentLearner } from '@/lib/server/learner';
+import { learningState } from '@/lib/server/learning';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -29,5 +30,13 @@ export default async function ProblemPage({ params }: Props) {
         )
         .orderBy(asc(messages.createdAt))
     : [];
-  return <Workspace problems={[toPublic(problem)]} past={past.slice(-30)} />;
+  const { wins } = await learningState();
+  return (
+    <Workspace
+      key={problem.slug}
+      problems={[toPublic(problem)]}
+      past={past.slice(-30)}
+      points={wins.points}
+    />
+  );
 }

@@ -25,11 +25,11 @@ function Case({ c }: { c: ShownCase }) {
     ['Error', c.error],
   ].filter(([, v]) => v);
   return (
-    <dl className="grid gap-x-4 gap-y-2 text-[15px] sm:grid-cols-[6.5rem_1fr]">
+    <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[6.5rem_1fr]">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="text-soft">{k}</dt>
-          <dd className="font-mono text-sm break-words whitespace-pre-wrap">{v}</dd>
+          <dd className="font-mono text-[13px] break-words whitespace-pre-wrap">{v}</dd>
         </div>
       ))}
     </dl>
@@ -39,26 +39,24 @@ function Case({ c }: { c: ShownCase }) {
 export function Result({ verdict: v, kind }: { verdict: Verdict; kind: 'run' | 'submit' }) {
   const good = v.status === 'accepted';
   return (
-    <div className="grid gap-4 p-4">
-      <div
-        className={`rounded-lg px-4 py-3 ${good ? 'bg-pass-wash text-pass' : 'bg-fail-wash text-fail'}`}
-      >
-        <p className="text-lg font-semibold">
+    <div className="grid gap-3">
+      <p>
+        <span className={`font-medium ${good ? 'text-good' : 'text-bad'}`}>
           {good && kind === 'run' ? 'The examples pass' : TITLE[v.status]}
-        </p>
+        </span>
         {v.total > 0 && v.status !== 'compile-error' && (
-          <p>
+          <span className="ml-3 text-soft">
             {v.passed} of {v.total} tests passed
             {good && v.runtimeMs !== undefined && ` in ${v.runtimeMs} ms`}
             {good && kind === 'run' && '. Submit to check it on every test.'}
-          </p>
+          </span>
         )}
-      </div>
+      </p>
       {v.message && (
-        <pre className="overflow-x-auto font-mono text-sm whitespace-pre-wrap">{v.message}</pre>
+        <pre className="overflow-x-auto font-mono text-[13px] whitespace-pre-wrap">{v.message}</pre>
       )}
       {v.growth && (
-        <p>
+        <p className="text-soft">
           When the input doubled, your running time {times(v.growth.exponent)}. The best known
           approach{' '}
           {v.growth.target === 0
@@ -76,12 +74,12 @@ export function Result({ verdict: v, kind }: { verdict: Verdict; kind: 'run' | '
       {kind === 'run' &&
         v.cases?.map((c, i) => (
           <details key={c.input} open={!c.ok || i === 0}>
-            <summary className="py-1 font-medium">
+            <summary className="py-1">
               Example {i + 1}:{' '}
               {c.ok ? (
-                <span className="text-pass">pass</span>
+                <span className="text-good">pass</span>
               ) : (
-                <span className="text-fail">fail</span>
+                <span className="text-bad">fail</span>
               )}
             </summary>
             <div className="pt-2">
