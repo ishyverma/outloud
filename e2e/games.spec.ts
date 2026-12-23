@@ -82,7 +82,7 @@ test('today’s mix can be played to the end, and a missed one comes back', asyn
   if (shots) await page.waitForTimeout(2200);
   await look(page, 'end-score');
   await next.click();
-  await expect(page.getByText('day. A streak starts here.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '1 day streak' })).toBeVisible();
   if (shots) await page.waitForTimeout(1500);
   await look(page, 'end-streak');
   await next.click();
