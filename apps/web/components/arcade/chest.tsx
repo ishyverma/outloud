@@ -1,6 +1,7 @@
 'use client';
 import { type ReactNode, useState } from 'react';
 import { sounds } from '@/lib/sounds';
+import { Gl, useLatest } from '../gl';
 import { Confetti } from '../win';
 import { Box } from './solid';
 
@@ -37,8 +38,25 @@ export function ChestBody({ open, shut }: { open?: boolean; shut?: boolean }) {
   );
 }
 
+/** The chest wherever it only has to stand there, open or shut. */
+export function ChestView({ open, className }: { open: boolean; className: string }) {
+  const state = useLatest({ open, eager: false });
+  return (
+    <Gl
+      className={`relative ${className}`}
+      beat={open}
+      load={async () => (await import('@/lib/gl/chest-scene')).chest(state)}
+    >
+      <span className="scene block origin-top-left scale-[0.6]">
+        <ChestBody open={open} />
+      </span>
+    </Gl>
+  );
+}
+
 export function Chest({ children, onOpen }: { children: ReactNode; onOpen: () => void }) {
   const [open, setOpen] = useState(false);
+  const state = useLatest({ open, eager: !open });
   return (
     <button
       type="button"
@@ -49,16 +67,33 @@ export function Chest({ children, onOpen }: { children: ReactNode; onOpen: () =>
         sounds.chest();
         setTimeout(onOpen, 900);
       }}
-      className="relative mx-auto mt-4 grid h-[25rem] w-full max-w-md place-items-end justify-center pb-16"
+      className="relative mx-auto mt-2 block h-[25rem] w-full max-w-md"
     >
       {open && <Confetti />}
       {open && <span className="rays absolute -inset-10 bg-pip/70" aria-hidden="true" />}
-      {open && (
-        <span className="scene prize absolute top-4 left-1/2 z-10 -ml-18 block">{children}</span>
-      )}
-      <span className="scene block">
-        <ChestBody open={open} shut={!open} />
-      </span>
+      <Gl
+        className="absolute inset-0"
+        beat={open}
+        load={async (host) => {
+          const { chest } = await import('@/lib/gl/chest-scene');
+          // The toy is drawn below, flat, for the scene to make solid.
+          return chest(state, host.querySelector<SVGSVGElement>('[data-prize] svg') ?? undefined);
+        }}
+      >
+        <span className="absolute inset-0 grid place-items-end justify-center pb-16">
+          <span
+            data-prize
+            className={
+              open ? 'scene prize absolute top-4 left-1/2 z-10 -ml-18 block' : 'absolute hidden'
+            }
+          >
+            {children}
+          </span>
+          <span className="scene block">
+            <ChestBody open={open} shut={!open} />
+          </span>
+        </span>
+      </Gl>
     </button>
   );
 }

@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { GameCards } from '@/components/arcade/cards';
-import { ChestBody } from '@/components/arcade/chest';
+import { ChestView } from '@/components/arcade/chest';
 import { Quests } from '@/components/arcade/quests';
 import { Shelf } from '@/components/arcade/shelf';
 import { Arrow } from '@/components/icons';
-import { type Landing, Shower } from '@/components/pieces';
+import type { Landing } from '@/components/pieces';
 import { Pip } from '@/components/pip';
+import { ToyPit } from '@/components/toy-pit';
 import { allDone } from '@/lib/arcade/quests';
 import { arcadeState } from '@/lib/server/arcade';
 import { currentLearner } from '@/lib/server/learner';
@@ -32,7 +33,7 @@ export default async function Games() {
     <main className="mx-auto max-w-6xl px-4 pt-6 pb-24 sm:px-6">
       <div className="grid gap-3 sm:gap-5 lg:grid-cols-[1.45fr_1fr]">
         <section className="poster relative flex min-h-80 flex-col overflow-hidden rounded-[2.25rem] p-7 text-white sm:p-10">
-          <Shower pieces={FALL} className="max-sm:hidden" />
+          <ToyPit pieces={FALL} className="max-sm:hidden" />
           <h1 className="relative z-10 text-[clamp(3rem,7vw,5rem)] leading-[0.86] font-extrabold tracking-[-0.045em]">
             Daily
             <br />
@@ -64,11 +65,7 @@ export default async function Games() {
                 {open ? 'All done. New ones tomorrow.' : 'Finish all three to open the chest.'}
               </p>
             </div>
-            <span className="scene -mt-2 block h-24 w-28 shrink-0" aria-hidden="true">
-              <span className="block origin-top-left scale-[0.6] [transform-style:preserve-3d]">
-                <ChestBody open={open} />
-              </span>
-            </span>
+            <ChestView open={open} className="-mt-3 -mr-2 h-28 w-32 shrink-0" />
           </div>
           <div className="mt-auto pt-6">
             <Quests quests={quests} />
