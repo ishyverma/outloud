@@ -40,7 +40,7 @@ export function Path({
   onOpen: (p: Pattern) => void;
 }) {
   return (
-    <ol className="path isolate">
+    <ol className="path isolate pt-7">
       {stops.map(({ name, done, total }, i) => {
         const wide = spot(i, 6, stops.length);
         const slim = spot(i, 3, stops.length);
@@ -66,15 +66,21 @@ export function Path({
               className="stop-face flex w-full flex-col items-center rounded-2xl text-center"
             >
               <span
-                className={`relative grid size-20 place-items-center rounded-full ${done === total ? 'bg-pip text-pip-ink' : now ? 'bg-text text-bg' : 'bg-raised'}`}
+                className={`stop-disc relative grid size-20 place-items-center rounded-full ${done === total ? 'bg-pip text-pip-ink [--edge:var(--pip-edge)]' : now ? 'bg-[#ffc233] text-ink [--edge:#c98a12]' : 'bg-raised [--edge:var(--thick)]'}`}
               >
+                {now && (
+                  <span className="bob absolute -top-9 z-10 rounded-xl bg-text px-3 py-1 font-display text-[13px] font-bold whitespace-nowrap text-bg after:absolute after:-bottom-1 after:left-1/2 after:size-3 after:-translate-x-1/2 after:rotate-45 after:rounded-[3px] after:bg-text">
+                    {done ? 'Keep going' : 'Start here'}
+                  </span>
+                )}
                 <svg viewBox="0 0 72 72" aria-hidden="true" className="absolute inset-0 -rotate-90">
                   <circle
                     cx="36"
                     cy="36"
                     r="33.500"
                     fill="none"
-                    stroke="var(--bg)"
+                    stroke="currentColor"
+                    strokeOpacity={done && done < total ? 0.14 : 0}
                     strokeWidth="5"
                   />
                   <circle
@@ -109,7 +115,7 @@ export function Path({
                   </svg>
                 )}
               </span>
-              <span className="mt-2.5 leading-tight font-semibold">{name}</span>
+              <span className="mt-5 leading-tight font-semibold">{name}</span>
               <span className="text-[13px] text-soft tabular-nums">
                 {done} of {total}
               </span>
