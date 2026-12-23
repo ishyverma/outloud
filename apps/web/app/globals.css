@@ -1,101 +1,225 @@
 @import "tailwindcss";
 
-/* A classroom: a painted board where the tutor speaks, white paper where you work. */
-@theme {
-  --color-wall: #e9eeeb;
-  --color-paper: #ffffff;
-  --color-ink: #14201b;
-  --color-soft: #51605a;
-  --color-line: #cfd9d3;
-  --color-board: #1b3a2f;
-  --color-board-lit: #26493d;
-  --color-chalk: #f0f5f1;
-  --color-chalk-soft: #abc3b7;
-  --color-yellow: #f6d14b;
-  --color-pass: #14694a;
-  --color-pass-wash: #e0f0e8;
-  --color-fail: #a72d25;
-  --color-fail-wash: #fbe9e6;
-  --font-sans: var(--font-public), system-ui, sans-serif;
-  --font-mono: var(--font-code), ui-monospace, monospace;
+/* Two themes, black and white, and one colour: the blue of Pip's fur, from sky to ink.
+   Blue is Pip, the next thing to do, or something you earned. */
+:root {
+  color-scheme: light;
+  --pip: #2f62ff;
+  --pip-edge: #1a3dc4;
+  --pip-ink: #ffffff;
+  --pip-text: #2350e0;
+  --grid: #e3eaff;
+  --bg: #ffffff;
+  --panel: #fafafa;
+  --raised: #f1f1f2;
+  --line: #e4e4e7;
+  --text: #0a0a0b;
+  --soft: #636369;
+  --faint: #a0a0a6;
+  --good: #17784a;
+  --bad: #c0332b;
+  --bad-tint: #fdeeed;
+  --note: #96500f;
+  --note-tint: #fbf0e6;
+  --code: #2a2a2e;
+  --code-key: #a02f88;
+  --code-flow: #6a45b5;
+  --code-name: #0d6f7d;
+  --code-type: #1a62a5;
+  --code-value: #8a5413;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --pip-text: #9dbcff;
+  --grid: #1b2036;
+  --bg: #08090a;
+  --panel: #171719;
+  --raised: #232326;
+  --line: #242427;
+  --text: #f6f6f7;
+  --soft: #a0a0a3;
+  --faint: #5f5f63;
+  --good: #7fd6a4;
+  --bad: #ed716a;
+  --bad-tint: #2d1f1e;
+  --note: #f2a671;
+  --note-tint: #2d211c;
+  --code: #d2d2d4;
+  --code-key: #e99cda;
+  --code-flow: #ae92dd;
+  --code-name: #9ad9de;
+  --code-type: #8bccf2;
+  --code-value: #deb888;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #060b3a;
+  --color-sky: #c5d8ff;
+  --color-pip: var(--pip);
+  --color-pip-ink: var(--pip-ink);
+  --color-pip-text: var(--pip-text);
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-bad-tint: var(--bad-tint);
+  --color-note: var(--note);
+  --color-note-tint: var(--note-tint);
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-code), Menlo, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+  /* Falls like a dropped thing: faster and faster, then a small bounce. */
+  --ease-land: linear(
+    0,
+    0.03 11%,
+    0.12 22%,
+    0.28 33%,
+    0.5 44%,
+    0.78 55%,
+    1 62%,
+    0.95 68%,
+    0.925 74%,
+    0.95 80%,
+    1 86%,
+    0.988 91%,
+    1
+  );
 }
 
 @layer base {
   html {
-    background: var(--color-wall);
-    color: var(--color-ink);
+    background: var(--bg);
+    color: var(--text);
     -webkit-font-smoothing: antialiased;
-    scrollbar-color: #aebbb4 transparent;
+    scrollbar-color: var(--faint) transparent;
+    scrollbar-width: thin;
   }
   body {
     font-family: var(--font-sans);
-    line-height: 1.5;
+    font-size: 0.9375rem;
+    line-height: 1.6;
   }
   h1,
   h2,
   h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
     text-wrap: balance;
-    line-height: 1.15;
-    font-weight: 640;
   }
   button:not(:disabled),
-  summary,
-  select {
+  select,
+  summary {
     cursor: pointer;
   }
+  ::placeholder {
+    color: var(--soft);
+    opacity: 1;
+  }
   :focus-visible {
-    outline: 3px solid #2f7fd0;
+    outline: 2px solid var(--text);
     outline-offset: 2px;
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 font-medium;
+    @apply inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-xl px-4 font-medium whitespace-nowrap;
     transition:
-      background-color 0.15s,
-      transform 0.1s;
+      transform 0.15s var(--ease-out),
+      background-color 0.15s ease,
+      opacity 0.15s ease;
   }
   .btn:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(0.97);
   }
   .btn:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
+  }
+  .stop::before {
+    pointer-events: none;
   }
   .btn-main {
-    @apply bg-ink text-white hover:bg-board;
+    @apply bg-text text-bg;
   }
-  .btn-plain {
-    @apply border border-line bg-paper hover:bg-wall;
+  /* A real key: it has an edge, and pressing it pushes the edge flat. */
+  .btn-pip {
+    @apply bg-pip font-semibold text-pip-ink;
+    box-shadow: 0 3px 0 var(--pip-edge);
+    transition:
+      transform 0.12s var(--ease-out),
+      box-shadow 0.12s var(--ease-out);
   }
-  .btn-chalk {
-    @apply bg-yellow text-ink hover:bg-[#ffdf6b];
+  .btn-pip:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--pip-edge);
   }
-  .btn-board {
-    @apply bg-board-lit text-chalk hover:bg-[#315a4c];
+  .btn-white {
+    @apply rounded-full bg-white font-semibold text-ink;
   }
+  .btn-quiet {
+    @apply border border-line text-text hover:bg-raised;
+  }
+  @media (hover: hover) {
+    .btn-main:hover:not(:disabled) {
+      opacity: 0.86;
+    }
+  }
+  .link {
+    @apply text-soft underline-offset-4;
+    transition: color 0.15s ease;
+  }
+  .link:hover:not(:disabled),
+  .link[aria-pressed="true"],
+  .link[aria-current="page"] {
+    color: var(--text);
+  }
+  .link:disabled {
+    opacity: 0.5;
+  }
+  .tag {
+    @apply inline-flex items-center rounded-md border border-line px-2 text-[13px] leading-6 text-soft;
+  }
+  .field {
+    @apply h-9 rounded-xl border border-line bg-bg px-3;
+  }
+
   .prose-tight > * + * {
     margin-top: 0.75em;
   }
   .prose-tight code {
     font-family: var(--font-mono);
-    font-size: 0.9em;
-    padding: 0.1em 0.3em;
-    border-radius: 4px;
-    background: color-mix(in srgb, currentColor 10%, transparent);
+    font-size: 0.88em;
+    padding: 0.1em 0.32em;
+    border-radius: 5px;
+    background: var(--raised);
   }
   .prose-tight pre {
     overflow-x: auto;
-    padding: 0.75rem;
-    border-radius: 8px;
-    background: color-mix(in srgb, currentColor 8%, transparent);
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    line-height: 1.55;
   }
   .prose-tight pre code {
     padding: 0;
     background: none;
   }
   .prose-tight :is(ul, ol) {
-    padding-left: 1.25rem;
+    padding-left: 1.2rem;
     list-style: disc;
   }
   .prose-tight ol {
@@ -103,16 +227,563 @@
   }
 }
 
-.listening {
-  animation: listening 1.4s ease-in-out infinite;
+/* A real select, so keyboards, phones and screen readers get what they expect.
+   Browsers that allow it also get a menu that matches the page. */
+.pick {
+  height: 2.25rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  max-width: 100%;
 }
-@keyframes listening {
-  50% {
-    box-shadow: 0 0 0 10px rgb(246 209 75 / 0.25);
+.pick:hover {
+  background: var(--raised);
+}
+@supports (appearance: base-select) {
+  .pick,
+  .pick::picker(select) {
+    appearance: base-select;
+  }
+  .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .pick::picker-icon {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: solid var(--soft);
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .pick::picker(select) {
+    margin-top: 6px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+    max-height: 22rem;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 0.14s var(--ease-out),
+      transform 0.14s var(--ease-out),
+      display 0.14s allow-discrete,
+      overlay 0.14s allow-discrete;
+  }
+  .pick:open::picker(select) {
+    opacity: 1;
+    transform: none;
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  .pick option {
+    min-height: 2.1rem;
+    padding: 0 0.7rem;
+    border-radius: 7px;
+  }
+  .pick option:is(:hover, :focus-visible) {
+    background: var(--raised);
+    outline: none;
+  }
+  .pick option::checkmark {
+    order: 1;
+    margin-left: auto;
   }
 }
+
+/* transitions.dev: tabs sliding */
+@layer components {
+  .t-tabs {
+    position: relative;
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 13px;
+    background: var(--raised);
+  }
+}
+.t-tabs-pill {
+  position: absolute;
+  inset-block: 3px;
+  left: 0;
+  width: 0;
+  border-radius: 10px;
+  background: var(--bg);
+  transition:
+    transform 250ms var(--ease-smooth),
+    width 250ms var(--ease-smooth);
+}
+.t-tab {
+  position: relative;
+  color: var(--soft);
+  transition: color 250ms var(--ease-smooth);
+}
+.t-tab[aria-pressed="true"] {
+  color: var(--text);
+}
+
+/* transitions.dev: shimmer text, for a wait with nothing to show yet */
+.t-shimmer {
+  color: transparent;
+  background:
+    linear-gradient(100deg, var(--soft) 40%, var(--text) 50%, var(--soft) 60%) 0 0 / 220% 100%;
+  background-clip: text;
+  animation: t-shimmer 1.6s linear infinite;
+}
+@keyframes t-shimmer {
+  from {
+    background-position: 110% 0;
+  }
+  to {
+    background-position: -110% 0;
+  }
+}
+
+/* transitions.dev: error shake, for a wrong guess */
+.shake {
+  animation: shake 280ms var(--ease-smooth);
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+/* Pip's stage: light from the upper left, the way the fur is lit. */
+.poster {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 85% at 78% 42%, #a9c4ff 0%, transparent 70%),
+    linear-gradient(112deg, #1f45dd 8%, #3f70fb 48%, #86aaff 100%);
+}
+
+/* Squared paper, like the notebook where problems get worked out. */
+.paper {
+  position: relative;
+  isolation: isolate;
+  background: var(--bg);
+  border: 1px solid var(--grid);
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 -1px / 26px 26px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) -1px 0 / 26px 26px;
+  /* Fades out where the words are. */
+  mask: linear-gradient(115deg, transparent 38%, #000 88%);
+}
+
+.tile {
+  overflow: hidden;
+  border-radius: 1.75rem;
+  transition: transform 0.2s var(--ease-out);
+}
+a.tile:active {
+  transform: scale(0.985);
+}
+.go {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 99px;
+  background: var(--pip);
+  color: #fff;
+}
+.go svg {
+  width: 1.5rem;
+  transition: transform 0.2s var(--ease-out);
+}
+.peek {
+  transition: transform 0.35s var(--ease-bounce);
+}
+@media (hover: hover) {
+  a.tile:hover .go svg {
+    transform: translateX(3px);
+  }
+  a.tile:hover .peek {
+    transform: translateY(-1.6rem) rotate(-5deg);
+  }
+}
+
+/* Looking for an opponent: one ring, breathing out from Pip. */
+.search-ring {
+  position: absolute;
+  width: 14rem;
+  height: 14rem;
+  border-radius: 99px;
+  border: 2px solid rgb(255 255 255 / 0.5);
+  animation: search 1.8s var(--ease-out) infinite;
+}
+@keyframes search {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* A score that changes, and the big countdown numbers. */
+.score-pop {
+  animation: pop 320ms var(--ease-bounce);
+}
+.count-pop {
+  animation: count 900ms var(--ease-out) both;
+}
+@keyframes pop {
+  40% {
+    transform: scale(1.18);
+  }
+}
+@keyframes count {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* A new question slides up, as the last one leaves. */
+.question-in {
+  animation: question 260ms var(--ease-smooth) both;
+}
+@keyframes question {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateY(12px);
+  }
+}
+.option {
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.15s var(--ease-out);
+}
+@media (hover: hover) {
+  .option:not(:disabled):hover {
+    background: var(--raised);
+  }
+}
+.option[data-state="sent"] {
+  background: var(--raised);
+}
+.option[data-state="right"] {
+  border-color: var(--pip);
+  background: var(--pip);
+  color: #fff;
+  animation: pop 320ms var(--ease-bounce);
+}
+.option[data-state="wrong"] {
+  border-color: var(--bad);
+  color: var(--bad);
+  animation: shake 280ms var(--ease-smooth);
+}
+
+/* transitions.dev: texts reveal. Once, when a page opens. */
+.rise {
+  animation: rise 500ms var(--ease-smooth) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(24px);
+  }
+}
+
+/* Pieces fall, bounce once and lie still. The fall and the tumble are separate, like the real thing. */
+.drop {
+  position: absolute;
+  animation: drop 1.15s var(--ease-land) both;
+  animation-delay: var(--late);
+}
+.drop > svg {
+  transform: rotate(var(--tilt));
+  animation: tumble 1.15s var(--ease-out) both;
+  animation-delay: var(--late);
+}
+@keyframes drop {
+  from {
+    transform: translateY(-46rem);
+  }
+}
+@keyframes tumble {
+  from {
+    transform: perspective(300px) rotateY(620deg) rotate(calc(var(--tilt) - 200deg));
+  }
+}
+/* Each letter gets louder than the last, then settles. */
+.shout {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  animation: shout 700ms var(--ease-bounce) both;
+  animation-delay: calc(var(--i) * 85ms + 250ms);
+}
+@keyframes shout {
+  from {
+    opacity: 0;
+    transform: translateY(18%) scale(0.86, 0.5);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.98, calc(1.06 + var(--i) * 0.025));
+  }
+}
+[data-seen="false"] :is(.drop, .drop > svg, .shout) {
+  animation-play-state: paused;
+}
+/* The corner of a speech bubble, pointing at Pip. */
+.say::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  bottom: 16px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+/* transitions.dev: accordion chevron. It flips through a flat line, which every browser can do. */
+.review > summary {
+  list-style: none;
+}
+.review > summary::-webkit-details-marker {
+  display: none;
+}
+.review-chevron {
+  transition: transform 250ms var(--ease-smooth);
+}
+.review[open] .review-chevron {
+  transform: scaleY(-1);
+}
+
+/* A round hill between the colour and the page. */
+.hill::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: -10%;
+  width: 120%;
+  height: 2.75rem;
+  background: var(--bg);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+@media (width >= 64rem) {
+  .hill::before {
+    inset: -10% calc(100% - 1px) -10% auto;
+    width: 4rem;
+    height: 120%;
+    border-radius: 100% 0 0 100% / 50% 0 0 50%;
+  }
+}
+
+/* The path. A snake of stops, six across, or three on a phone. */
+.path {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  row-gap: 1.75rem;
+}
+.stop {
+  position: relative;
+  grid-column: var(--col3);
+  grid-row: var(--row3);
+}
+.stop::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: var(--line);
+}
+.stop[data-to3="right"]::before,
+.stop[data-to3="left"]::before {
+  top: 38px;
+  width: 100%;
+  height: 4px;
+  left: 50%;
+}
+.stop[data-to3="left"]::before {
+  left: -50%;
+}
+.stop[data-to3="down"]::before {
+  /* Only in the gap between rows, so it never runs through the words. */
+  top: calc(100% + 3px);
+  left: calc(50% - 2px);
+  width: 4px;
+  height: calc(1.75rem - 6px);
+}
+.stop[data-done]::before {
+  background: var(--pip);
+}
+@media (width >= 48rem) {
+  .path {
+    grid-template-columns: repeat(6, 1fr);
+    row-gap: 2.5rem;
+  }
+  .stop {
+    grid-column: var(--col6);
+    grid-row: var(--row6);
+  }
+  .stop[data-to6]::before {
+    top: 38px;
+    left: 50%;
+    width: 100%;
+    height: 4px;
+  }
+  .stop[data-to6="left"]::before {
+    left: -50%;
+  }
+  .stop[data-to6="down"]::before {
+    top: calc(100% + 4px);
+    left: calc(50% - 2px);
+    width: 4px;
+    height: calc(2.5rem - 8px);
+  }
+  .stop[data-to6=""]::before {
+    display: none;
+  }
+}
+.stop-face {
+  transition: transform 0.2s var(--ease-bounce);
+}
+@media (hover: hover) {
+  .stop-face:hover {
+    transform: translateY(-3px);
+  }
+}
+.stop-face:active {
+  transform: scale(0.96);
+}
+.ring {
+  transition: stroke-dashoffset 0.5s var(--ease-smooth);
+}
+
+/* Pip's drawings. Arrows glide, because where they moved is the lesson. */
+.cell {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s var(--ease-bounce);
+}
+.cell[data-on] {
+  background: var(--pip);
+  border-color: var(--pip);
+  color: var(--pip-ink);
+  transform: translateY(-3px);
+}
+.mark {
+  transition:
+    transform 0.4s var(--ease-in-out),
+    opacity 0.2s ease;
+}
+.step {
+  position: relative;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 99px;
+  background: var(--faint);
+  transition:
+    width 0.25s var(--ease-smooth),
+    background-color 0.25s ease;
+}
+.step::after {
+  content: "";
+  position: absolute;
+  inset: -10px -3px;
+}
+.step[aria-current] {
+  width: 1.4rem;
+  background: var(--text);
+}
+
+.confetti {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 10px;
+  height: 10px;
+  animation:
+    confetti 1.9s cubic-bezier(0.12, 0.75, 0.35, 1) both,
+    confetti-out 1.9s linear both;
+}
+@keyframes confetti {
+  from {
+    transform: translate(0, 0) scale(0.5);
+  }
+  to {
+    transform: translate(var(--x), calc(var(--y) + 190px)) rotate(var(--spin));
+  }
+}
+
+@keyframes confetti-out {
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* transitions.dev: spinning counter, with the digits on a strip */
+.roll {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+.roll-digit {
+  display: inline-block;
+  height: 1.2em;
+  overflow: hidden;
+  line-height: 1.2em;
+  vertical-align: bottom;
+}
+.roll-digit > span {
+  display: grid;
+  transition: transform 0.7s var(--ease-bounce);
+}
+
+.arrive {
+  transition:
+    opacity 0.2s var(--ease-out),
+    transform 0.2s var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after,
+  .pick::picker(select) {
     animation: none !important;
     transition: none !important;
   }
