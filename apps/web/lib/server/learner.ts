@@ -22,6 +22,7 @@ const OWNED: [table: string, key?: string][] = [
   ['duel_players'],
   ['answers', 'game_id, question'],
   ['sprints'],
+  ['plays'],
   ['hints_opened', 'problem_slug, level'],
   ['reviews', 'problem_slug'],
   ['daily_runs', 'day'],

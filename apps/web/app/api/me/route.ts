@@ -7,6 +7,7 @@ import {
   interviews,
   learners,
   messages,
+  plays,
   ratings,
   reviews,
   sprints,
@@ -21,7 +22,7 @@ import { currentLearner, ensureLearner, forgetLearner } from '@/lib/server/learn
 export const GET = route(async () => {
   const id = await currentLearner();
   if (!id) throw new HttpError(404, 'Nothing is stored for you yet.');
-  const [s, m, i, r, h, ratingRows, duelRows, sprintRows, answerRows, dailyRows] =
+  const [s, m, i, r, h, ratingRows, duelRows, sprintRows, answerRows, dailyRows, playRows] =
     await Promise.all([
       db().select().from(submissions).where(eq(submissions.learnerId, id)),
       db().select().from(messages).where(eq(messages.learnerId, id)),
@@ -33,6 +34,7 @@ export const GET = route(async () => {
       db().select().from(sprints).where(eq(sprints.learnerId, id)),
       db().select().from(answers).where(eq(answers.learnerId, id)),
       db().select().from(dailyRuns).where(eq(dailyRuns.learnerId, id)),
+      db().select().from(plays).where(eq(plays.learnerId, id)),
     ]);
   return Response.json(
     {
@@ -46,6 +48,7 @@ export const GET = route(async () => {
       sprints: sprintRows,
       answers: answerRows,
       dailyProblems: dailyRows,
+      littleGames: playRows,
     },
     { headers: { 'content-disposition': 'attachment; filename="outloud-data.json"' } },
   );
