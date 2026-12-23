@@ -1,9 +1,13 @@
-import { COMPANY_NAMES, PROBLEMS } from '@outloud/problems';
+import { PROBLEMS } from '@outloud/problems';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Quests } from '@/components/arcade/quests';
 import { Catalogue } from '@/components/catalogue';
 import { Arrow } from '@/components/icons';
+import { Piece } from '@/components/pieces';
 import { Pip } from '@/components/pip';
+import { arcadeState } from '@/lib/server/arcade';
+import { currentLearner } from '@/lib/server/learner';
 import { learningState, nextProblem } from '@/lib/server/learning';
 
 export const metadata: Metadata = { title: 'Learn' };
@@ -12,66 +16,73 @@ export const dynamic = 'force-dynamic';
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function Learn({ searchParams }: Props) {
-  const state = await learningState();
+  const [state, arcade] = await Promise.all([
+    learningState(),
+    currentLearner().then((me) => arcadeState(me)),
+  ]);
   const { problem, reason } = nextProblem(state);
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-6 pb-24 sm:px-6">
-      <section className="grid gap-3 sm:gap-5 md:grid-cols-[1.4fr_1fr]">
+    <main className="mx-auto grid max-w-5xl gap-x-14 px-4 pt-4 pb-24 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <h1 className="sr-only">Learn</h1>
+      <Catalogue
+        here={problem.pattern}
+        next={problem.slug}
+        start={await searchParams}
+        problems={PROBLEMS.map((p) => ({
+          slug: p.slug,
+          title: p.title,
+          difficulty: p.difficulty,
+          pattern: p.pattern,
+          classic: p.classic,
+          companies: p.companies,
+          sheets: p.sheets,
+          solved: state.solved.has(p.slug),
+        }))}
+      />
+      <aside className="grid content-start gap-4 self-start max-lg:mt-10 lg:sticky lg:top-4">
         <Link
           href={`/problems/${problem.slug}`}
-          className="tile poster relative flex min-h-72 flex-col p-7 text-white"
+          className="tile poster relative flex min-h-52 flex-col p-6 text-white"
         >
           <span className="text-white/80">{reason}</span>
-          <span className="mt-2 max-w-[14ch] font-display text-[clamp(2.4rem,5vw,3.4rem)] leading-[0.9] font-extrabold tracking-[-0.035em]">
+          <span className="mt-1 max-w-[11ch] font-display text-[1.9rem] leading-[0.95] font-extrabold tracking-[-0.03em]">
             {problem.title}
           </span>
-          <span className="mt-3 text-white/80">
-            {problem.difficulty} ·{' '}
-            {problem.companies
-              .slice(0, 3)
-              .map((c) => COMPANY_NAMES[c])
-              .join(', ')}
-          </span>
-          <span className="relative z-10 mt-auto pt-6">
-            <span className="btn btn-white h-12 px-6 text-base">
-              Solve it with Pip <Arrow className="size-5" />
+          <span className="relative z-10 mt-auto pt-5">
+            <span className="btn btn-white h-11 px-5">
+              Solve it <Arrow className="size-5" />
             </span>
           </span>
-          <Pip
-            still
-            mood="wave"
-            className="peek absolute! -right-8 -bottom-16 size-72 max-sm:size-52"
-          />
+          <Pip still mood="wave" className="peek absolute! -right-7 -bottom-12 size-44" />
         </Link>
-        <div className="tile paper flex flex-col p-7">
-          <span className="font-display text-[2rem] leading-[0.95] font-extrabold tracking-[-0.025em]">
-            {PROBLEMS.length} problems
-          </span>
-          <span className="mt-2 text-soft">
-            17 patterns, in four languages. Each one is matched to the well-known question it
-            trains, with Blind 75 and NeetCode 150 tags.
-          </span>
-          <span className="mt-auto pt-5 text-soft">
-            {state.solved.size} solved · {state.due.length} to review
-          </span>
+        <div className="rounded-[1.4rem] border-2 border-line p-5">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-xl">Today's quests</h2>
+            <Link href="/games" className="link text-[14px]">
+              Games
+            </Link>
+          </div>
+          <div className="mt-4">
+            <Quests quests={arcade.quests} />
+          </div>
         </div>
-      </section>
-      <div className="mt-16">
-        <Catalogue
-          here={problem.pattern}
-          start={await searchParams}
-          problems={PROBLEMS.map((p) => ({
-            slug: p.slug,
-            title: p.title,
-            difficulty: p.difficulty,
-            pattern: p.pattern,
-            classic: p.classic,
-            companies: p.companies,
-            sheets: p.sheets,
-            solved: state.solved.has(p.slug),
-          }))}
-        />
-      </div>
+        <Link
+          href="/you"
+          className="flex items-center gap-4 rounded-[1.4rem] border-2 border-line p-5 transition-colors hover:bg-panel"
+        >
+          <Piece name="star" className="size-11 shrink-0" />
+          <span>
+            <span className="block font-semibold">
+              {state.solved.size} of {PROBLEMS.length} solved
+            </span>
+            <span className="block text-[14px] text-soft">
+              {state.due.length
+                ? `${state.due.length} to review, before you forget`
+                : 'Nothing to review today'}
+            </span>
+          </span>
+        </Link>
+      </aside>
     </main>
   );
 }
