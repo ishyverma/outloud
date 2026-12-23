@@ -1,166 +1,185 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { speakable, takeSentences } from './sentences';
+import type { TutorMood } from '../moods';
+import { SpokenReply } from './sentences';
+import { Speaker } from './speaker';
+import type { FromWorker, ToWorker } from './stt.worker';
 
-const RATE = 16_000;
-const SILENCE_MS = 1600;
-const MAX_MS = 90_000;
-const LOUD = 0.012;
+const USED = 'outloud:voice';
 
-export type VoiceState = 'idle' | 'loading' | 'listening' | 'transcribing';
+/** Off, getting ready, or a live conversation with the microphone open. */
+export type Call = 'off' | 'loading' | 'live';
 
 export function useVoice(onHeard: (text: string) => void) {
-  const [state, setState] = useState<VoiceState>('idle');
+  const [call, setCall] = useState<Call>('off');
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [speaking, setSpeaking] = useState(false);
+  const [hearing, setHearing] = useState(false);
+  const [caption, setCaption] = useState('');
+  const [blocked, setBlocked] = useState(false);
   const worker = useRef<Worker>(null);
-  const stopMic = useRef<(keep: boolean) => void>(null);
+  const speaker = useRef<Speaker>(null);
+  const closeMic = useRef<() => void>(null);
+  const reply = useRef(new SpokenReply());
+  const micLevel = useRef(0);
   const heard = useRef(onHeard);
-  const pending = useRef('');
   useEffect(() => {
     heard.current = onHeard;
   });
 
-  const hush = useCallback(() => {
-    pending.current = '';
-    speechSynthesis.cancel();
-    setSpeaking(false);
+  const toWorker = useCallback((m: ToWorker, move: Transferable[] = []) => {
+    worker.current?.postMessage(m, move);
   }, []);
 
-  useEffect(
-    () => () => {
-      stopMic.current?.(false);
-      worker.current?.terminate();
-      speechSynthesis.cancel();
-    },
-    [],
-  );
+  const getSpeaker = useCallback(() => {
+    speaker.current ??= new Speaker((talking) => {
+      setSpeaking(talking);
+      toWorker({ type: 'tutor', talking });
+    }, setBlocked);
+    return speaker.current;
+  }, [toWorker]);
 
-  const say = useCallback((text: string) => {
-    const words = speakable(text);
-    if (!words) return;
-    const u = new SpeechSynthesisUtterance(words);
-    u.lang = 'en-US';
-    u.onstart = () => setSpeaking(true);
-    u.onend = u.onerror = () => setSpeaking(speechSynthesis.pending);
-    speechSynthesis.speak(u);
+  const hangUp = useCallback(() => {
+    closeMic.current?.();
+    closeMic.current = null;
+    micLevel.current = 0;
+    setHearing(false);
+    setCaption('');
+    setCall('off');
   }, []);
-
-  /** Speaks each sentence as it arrives, so the reply starts before it is finished. */
-  const feed = useCallback(
-    (part: string, last = false) => {
-      const { ready, rest } = takeSentences(pending.current + part + (last ? '\n' : ''));
-      pending.current = last ? '' : rest;
-      for (const s of ready) say(s);
-    },
-    [say],
-  );
 
   const getWorker = useCallback(() => {
-    if (!worker.current) {
-      const w = new Worker(new URL('./stt.worker.ts', import.meta.url), { type: 'module' });
-      w.onmessage = ({ data }) => {
-        if (data.type === 'progress') setProgress(data.value);
-        else if (data.type === 'text') {
-          setState('idle');
+    if (worker.current) return worker.current;
+    const w = new Worker(new URL('./stt.worker.ts', import.meta.url), { type: 'module' });
+    w.onmessage = ({ data }: MessageEvent<FromWorker>) => {
+      switch (data.type) {
+        case 'progress':
+          return setProgress(data.value);
+        case 'ready':
+          return setCall((c) => (c === 'loading' && closeMic.current ? 'live' : c));
+        case 'start':
+          // Quiet the tutor at once, and only drop the reply if words follow.
+          speaker.current?.hold();
+          return setHearing(true);
+        case 'caption':
+          return setCaption(data.text);
+        case 'turn':
+          setHearing(false);
+          setCaption('');
           if (data.text) heard.current(data.text);
-          else setError("I didn't catch any words. Try again a little closer to the microphone.");
-        } else if (data.type === 'error') {
+          else speaker.current?.release();
+          return;
+        case 'error':
           console.error(data.message);
-          setState('idle');
+          hangUp();
+          speaker.current?.release();
           setError("Voice couldn't start in this browser. You can type instead.");
-        }
-      };
-      worker.current = w;
-    }
-    return worker.current;
-  }, []);
+      }
+    };
+    worker.current = w;
+    return w;
+  }, [hangUp]);
 
-  const listen = useCallback(async () => {
-    // Talking over the tutor stops it, as it would in a real conversation.
-    hush();
+  useEffect(() => {
+    // Loads the tutor's voice. If it isn't there yet, the browser's own voice steps in.
+    void fetch('/api/speech').catch(() => {});
+    // Someone who has talked before will probably talk again, and the model is already saved.
+    if (localStorage.getItem(USED)) getWorker().postMessage({ type: 'load' } satisfies ToWorker);
+    // Browsers keep sound off until the first click or key press.
+    const unlock = () => speaker.current?.unlock();
+    addEventListener('pointerdown', unlock);
+    addEventListener('keydown', unlock);
+    return () => {
+      removeEventListener('pointerdown', unlock);
+      removeEventListener('keydown', unlock);
+      closeMic.current?.();
+      closeMic.current = null;
+      worker.current?.terminate();
+      worker.current = null;
+      speaker.current?.close();
+      speaker.current = null;
+    };
+  }, [getWorker]);
+
+  /** Opens the microphone and keeps it open until `end`. */
+  const start = useCallback(async () => {
     setError('');
-    setState('loading');
-    const w = getWorker();
+    setCall('loading');
+    getSpeaker().unlock();
+    getWorker();
     let mic: MediaStream;
     try {
       mic = await navigator.mediaDevices.getUserMedia({
+        // Echo cancellation keeps the tutor from hearing its own voice.
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
     } catch {
-      setState('idle');
+      setCall('off');
       setError('Allow the microphone in your browser to talk, or type instead.');
-      return;
+      return false;
     }
-    // The model downloads while they talk, so the first turn isn't spent waiting.
-    w.postMessage({ type: 'load' });
-    const audio = new AudioContext({ sampleRate: RATE });
+    let audio: AudioContext | undefined;
+    const close = () => {
+      for (const t of mic.getTracks()) t.stop();
+      void audio?.close();
+    };
     try {
+      audio = new AudioContext({ sampleRate: 16_000 });
       await audio.audioWorklet.addModule('/recorder.js');
+      const tap = new AudioWorkletNode(audio, 'tap');
+      audio.createMediaStreamSource(mic).connect(tap);
+      tap.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
+        micLevel.current = Math.sqrt(data.reduce((s, x) => s + x * x, 0) / data.length);
+        toWorker({ type: 'sound', samples: data }, [data.buffer]);
+      };
     } catch (cause) {
       console.error(cause);
-      for (const t of mic.getTracks()) t.stop();
-      void audio.close();
-      setState('idle');
+      close();
+      setCall('off');
       setError("Voice couldn't start in this browser. You can type instead.");
-      return;
+      return false;
     }
-    const tap = new AudioWorkletNode(audio, 'tap');
-    audio.createMediaStreamSource(mic).connect(tap);
+    closeMic.current = close;
+    localStorage.setItem(USED, '1');
+    toWorker({ type: 'load' });
+    return true;
+  }, [getSpeaker, getWorker, toWorker]);
 
-    const blocks: Float32Array[] = [];
-    const began = performance.now();
-    let spoke = false;
-    let lastLoud = began;
-    let over = false;
-    const stop = (keep: boolean) => {
-      if (over) return;
-      over = true;
-      stopMic.current = null;
-      for (const t of mic.getTracks()) t.stop();
-      void audio.close();
-      if (!keep || !spoke) {
-        setState('idle');
-        if (keep) setError("I couldn't hear anything. Check that the right microphone is on.");
-        return;
-      }
-      const samples = new Float32Array(blocks.reduce((n, b) => n + b.length, 0));
-      let at = 0;
-      for (const b of blocks) {
-        samples.set(b, at);
-        at += b.length;
-      }
-      setState('transcribing');
-      w.postMessage({ type: 'audio', samples }, [samples.buffer]);
-    };
-    stopMic.current = stop;
-    setState('listening');
-    let window: number[] = [];
-    tap.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
-      blocks.push(data);
-      window.push(data.reduce((s, x) => s + x * x, 0) / data.length);
-      if (window.length < 12) return; // About a tenth of a second.
-      const level = Math.sqrt(window.reduce((a, b) => a + b, 0) / window.length);
-      window = [];
-      const now = performance.now();
-      if (level > LOUD) {
-        spoke = true;
-        lastLoud = now;
-      }
-      if (now - began > MAX_MS || (spoke ? now - lastLoud > SILENCE_MS : now - began > 8000))
-        stop(true);
-    };
-  }, [getWorker, hush]);
+  const end = useCallback(() => {
+    toWorker({ type: 'finish', keep: true });
+    hangUp();
+  }, [hangUp, toWorker]);
+
+  /** Speaks each sentence as it arrives, so the reply starts before it is finished. */
+  const feed = useCallback(
+    (part: string, last = false, mood?: TutorMood) => {
+      for (const s of reply.current.push(part, last)) getSpeaker().say(s, mood);
+    },
+    [getSpeaker],
+  );
+  const hush = useCallback(() => {
+    reply.current = new SpokenReply();
+    speaker.current?.hush();
+  }, []);
+  /** How loud each side is, from 0 to 1. */
+  const micLoud = useCallback(() => Math.min(1, micLevel.current * 7), []);
+  const loud = useCallback(() => Math.min(1, (speaker.current?.level() ?? 0) * 5.5), []);
 
   return {
-    state,
+    call,
     progress,
     error,
     speaking,
-    listen,
-    stop: useCallback(() => stopMic.current?.(true), []),
+    hearing,
+    caption,
+    blocked,
+    micLoud,
+    loud,
+    start,
+    end,
     feed,
     hush,
+    unlock: useCallback(() => void getSpeaker().unlock(), [getSpeaker]),
   };
 }
