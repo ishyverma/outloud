@@ -7,11 +7,12 @@ import { Hub } from '@/components/hub';
 import { Arrow } from '@/components/icons';
 import { LeagueBadge } from '@/components/league';
 import { Loud } from '@/components/loud';
-import { type Landing, Piece, type PieceName, Shower } from '@/components/pieces';
+import { type Landing, Piece, type PieceName } from '@/components/pieces';
 import { Pip } from '@/components/pip';
 import { Avatar } from '@/components/player';
 import { Seen } from '@/components/seen';
 import { SignIn } from '@/components/sign-in';
+import { ToyPit } from '@/components/toy-pit';
 import { TryOne } from '@/components/try-one';
 import { LEAGUES, utcDay } from '@/lib/game';
 import { googleReady } from '@/lib/server/auth';
@@ -30,6 +31,11 @@ const HERO: Landing[] = [
   ['star', 85, 22, 2.4, -8],
   ['stack', 91, 29, 3.8, -8],
   ['bolt', 38, 29, 2.6, 10],
+  ['bubble', 12, 6, 3.4, -10],
+  ['flame', 78, 3, 3, 8],
+  ['mic', 20, 26, 3.2, 18],
+  ['bug', 60, 4, 3.2, -14],
+  ['window', 32, 4, 3.8, 6],
 ];
 const LAST: Landing[] = [
   ['stack', 57, 12, 4.4, -10],
@@ -53,7 +59,7 @@ const FAIR: [PieceName, string, string][] = [
 function MissedYou({ name }: { name?: string }) {
   return (
     <section className="poster relative mb-5 overflow-hidden rounded-[2.25rem] px-7 py-10 text-white sm:px-11 sm:py-12">
-      <Shower pieces={LAST} className="max-md:hidden" />
+      <ToyPit pieces={LAST} className="max-md:hidden" />
       <h1 className="relative z-10 max-w-[11ch] text-[clamp(2.6rem,6vw,4.4rem)] leading-[0.88] font-extrabold tracking-[-0.04em]">
         Good to see you, {name}.
       </h1>
@@ -114,8 +120,8 @@ export default async function Home() {
               listens while you think out loud.
             </p>
             <div className="rise mt-8 flex flex-wrap items-center gap-3 [--i:3]">
-              <Link href="/play/pattern" className="btn btn-white h-12 px-7 text-base">
-                Play a duel <Arrow className="size-5" />
+              <Link href="/start" className="btn btn-white h-12 px-7 text-base">
+                Get started <Arrow className="size-5" />
               </Link>
               <SignIn ready={googleReady()} to="/play" />
             </div>
@@ -126,13 +132,17 @@ export default async function Home() {
           </div>
           {/* The demo sits on the poster's bottom right corner, so the window runs off both edges. */}
           <div className="relative flex flex-col justify-end max-lg:-mr-px lg:min-h-[38rem]">
-            <Shower pieces={HERO} className="max-lg:hidden" />
             <Pip
               mood="cheer"
               mic
               className="absolute! top-0 right-[14%] size-[21rem] max-lg:hidden"
+              solid
             />
-            <div className="relative ml-auto w-full max-w-[47rem] lg:w-[110%] lg:max-w-none">
+            <ToyPit pieces={HERO} pile className="max-lg:hidden" />
+            <div
+              data-floor
+              className="relative ml-auto w-full max-w-[47rem] lg:w-[110%] lg:max-w-none"
+            >
               <HeroDuel />
             </div>
           </div>
@@ -349,7 +359,7 @@ export default async function Home() {
         </section>
 
         <Seen className="poster relative mt-24 overflow-hidden rounded-[2.25rem] px-7 py-12 text-white sm:px-12">
-          <Shower pieces={LAST} className="max-md:hidden" />
+          <ToyPit pieces={LAST} className="max-md:hidden" />
           <h2 className="relative z-10 max-w-[13ch] text-[clamp(2.6rem,6vw,4.4rem)] leading-[0.88] font-extrabold tracking-[-0.04em]">
             Your first duel takes a minute
           </h2>
