@@ -131,6 +131,29 @@ const PIECES = {
       <rect x="23" y="33" width="18" height="6" rx="3" fill="#4d7dff" {...edge} />
     </>
   ),
+  bug: (
+    <>
+      <path
+        d="M14 24L6 18M12 36H3M15 47L8 55M50 24L58 18M52 36H61M49 47L56 55"
+        fill="none"
+        {...edge}
+        strokeWidth="3.500"
+      />
+      <circle cx="32" cy="16" r="10" fill="#0b1140" {...edge} />
+      <ellipse cx="32" cy="37" rx="20" ry="22" fill="#ff6b8b" {...edge} />
+      <path d="M32 16V59" {...edge} />
+      <g fill="#0b1140">
+        <circle cx="22" cy="30" r="4" />
+        <circle cx="42" cy="30" r="4" />
+        <circle cx="21" cy="45" r="4" />
+        <circle cx="43" cy="45" r="4" />
+      </g>
+      <g fill="#fff">
+        <circle cx="28.500" cy="13" r="2" />
+        <circle cx="35.500" cy="13" r="2" />
+      </g>
+    </>
+  ),
   speaker: (
     <>
       <circle cx="32" cy="32" r="28" fill="#2f62ff" {...edge} />
