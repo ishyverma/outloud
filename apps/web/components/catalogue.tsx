@@ -49,10 +49,12 @@ export function Catalogue({
   problems,
   start,
   here,
+  next,
 }: {
   problems: Row[];
   /** The pattern the next problem belongs to. */
   here: Pattern;
+  next: string;
   start: Record<string, string | string[] | undefined>;
 }) {
   const from = (k: string) => (typeof start[k] === 'string' ? (start[k] as string) : '');
@@ -90,20 +92,20 @@ export function Catalogue({
 
   return (
     <section ref={top} className="scroll-mt-6">
-      <Tabs
-        label="Show problems as"
-        options={VIEWS}
-        value={view}
-        onChange={setView}
-        className="mb-8"
-      />
+      <div className={view === 'path' ? 'mx-auto max-w-[27rem]' : ''}>
+        <Tabs
+          label="Show problems as"
+          options={VIEWS}
+          value={view}
+          onChange={setView}
+          className={view === 'path' ? 'mb-6' : 'mb-8'}
+        />
+      </div>
       {view === 'path' ? (
         <Path
           here={here}
-          stops={PATTERNS.map((name) => {
-            const mine = problems.filter((p) => p.pattern === name);
-            return { name, total: mine.length, done: mine.filter((p) => p.solved).length };
-          })}
+          next={next}
+          problems={problems}
           onOpen={(pattern) => {
             setOn({ company: '', list: '', level: '', pattern });
             setWords('');
