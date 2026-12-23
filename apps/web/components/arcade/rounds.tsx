@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 're
 import { STEPS } from '@/lib/arcade/bank';
 import type { Move, Round } from '@/lib/arcade/rounds';
 import { sounds } from '@/lib/sounds';
+import { Gl, useLatest } from '../gl';
 import { Box } from './solid';
 
 export interface RoundProps<K extends Round['kind']> {
@@ -174,7 +175,12 @@ export function OrderRound({ round, done }: RoundProps<'order'>) {
       if (Math.abs(x) + Math.abs(y) < 2) continue;
       el.animate(
         [
-          { transform: `translate(${x}px, ${y}px) scale(1.03)`, zIndex: 5 },
+          { transform: `translate(${x}px, ${y}px)`, zIndex: 5 },
+          {
+            transform: `translate(${x * 0.3}px, ${y * 0.3}px) scale(1.04) rotate(${y > 0 ? -2.5 : 2.5}deg)`,
+            zIndex: 5,
+            offset: 0.45,
+          },
           { transform: 'none', zIndex: 5 },
         ],
         { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
@@ -225,11 +231,27 @@ export function OrderRound({ round, done }: RoundProps<'order'>) {
           )}
         </div>
       </div>
-      <div className="mt-4 grid gap-2.5">{left.map((t) => tile(t, false))}</div>
+      {/* A taken tile leaves its place empty, so the others never move under your finger. */}
+      <div className="mt-4 grid gap-2.5">
+        {!over &&
+          tiles.map((t) => (
+            <div key={t} className="grid">
+              <span className="hole rounded-[1.1rem] bg-raised [grid-area:1/1]" />
+              {left.includes(t) && (
+                <span className="relative z-1 block [grid-area:1/1]">{tile(t, false)}</span>
+              )}
+              {!left.includes(t) && (
+                <span className={`${mono} invisible block border-2 px-3 py-2.5 [grid-area:1/1]`}>
+                  <Line text={(program.lines[t] as string).trim()} />
+                </span>
+              )}
+            </div>
+          ))}
+      </div>
       {!left.length && !over && (
         <button
           type="button"
-          className="arrive btn btn-pip mt-1 h-13 w-full rounded-2xl text-base"
+          className="arrive btn btn-pip mt-4 h-13 w-full rounded-2xl text-base"
           onClick={check}
         >
           Run it
@@ -345,6 +367,15 @@ export function StackRound({ round, done }: RoundProps<'stack'>) {
   const slips = useRef(0);
   const live = blocks.filter((b) => !b.gone);
   const c = text[at];
+  const scene = useLatest({
+    blocks: live.map((b) => ({
+      id: b.id,
+      c: b.c,
+      pair: SHUT[b.c] ?? '',
+      color: PAINT[b.c] ?? '#5d8cff',
+    })),
+    slips: no,
+  });
   function go(move: Move) {
     if (over || !c) return;
     if (move !== moves[at]) {
@@ -397,28 +428,36 @@ export function StackRound({ round, done }: RoundProps<'stack'>) {
             ))}
           </p>
         </div>
-        <div className="scene grid h-72 w-40 place-items-end justify-center pr-3 pb-8 sm:w-56">
-          <div className="tower relative h-[3.6rem] w-24">
-            <span className="block absolute inset-x-[-14px] -bottom-3 [transform-style:preserve-3d]">
-              <Box w="124px" h="12px" d="124px" color="#c5d8ff" />
-            </span>
-            {blocks.map((b, i) => (
-              <span
-                key={b.id}
-                className="brick"
-                data-gone={b.gone || undefined}
-                data-no={(no > 0 && i === live.length - 1) || undefined}
-                style={{ ['--n' as string]: b.level }}
-              >
-                <Box w="96px" h="58px" d="96px" color={PAINT[b.c] ?? '#5d8cff'}>
-                  <span className="font-mono text-3xl font-bold text-ink">
-                    {b.c}
-                    <span className="opacity-30">{SHUT[b.c]}</span>
+        <div className="relative h-72 w-40 sm:w-56">
+          <Gl
+            className="pointer-events-none absolute -inset-x-28 -top-14 -bottom-8"
+            beat={`${at}-${no}`}
+            load={async () => (await import('@/lib/gl/tower-scene')).tower(scene)}
+          >
+            <div className="scene absolute inset-x-28 top-14 bottom-8 grid place-items-end justify-center pr-3 pb-8 ">
+              <div className="tower relative h-[3.6rem] w-24">
+                <span className="block absolute inset-x-[-14px] -bottom-3 [transform-style:preserve-3d]">
+                  <Box w="124px" h="12px" d="124px" color="#c5d8ff" />
+                </span>
+                {blocks.map((b, i) => (
+                  <span
+                    key={b.id}
+                    className="brick"
+                    data-gone={b.gone || undefined}
+                    data-no={(no > 0 && i === live.length - 1) || undefined}
+                    style={{ ['--n' as string]: b.level }}
+                  >
+                    <Box w="96px" h="58px" d="96px" color={PAINT[b.c] ?? '#5d8cff'}>
+                      <span className="font-mono text-3xl font-bold text-ink">
+                        {b.c}
+                        <span className="opacity-30">{SHUT[b.c]}</span>
+                      </span>
+                    </Box>
                   </span>
-                </Box>
-              </span>
-            ))}
-          </div>
+                ))}
+              </div>
+            </div>
+          </Gl>
         </div>
       </div>
       <p className="sr-only" aria-live="polite">
