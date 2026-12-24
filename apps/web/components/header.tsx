@@ -2,9 +2,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { Flame } from './flame';
 import { Theme } from './icons';
 import { Logo } from './logo';
-import { Piece } from './pieces';
 import { Avatar } from './player';
 
 const PAGES = [
@@ -25,14 +25,14 @@ export function Header({
   me,
   streak,
 }: {
-  streak?: number;
+  streak?: { days: number; today: boolean };
   me?: { name: string; image?: string | null; signedIn: boolean };
 }) {
   const path = usePathname();
   // A finished game can make the streak grow while this stays on the page.
   const [days, setDays] = useState(streak);
   useEffect(() => {
-    const grew = (e: Event) => setDays((e as CustomEvent<number>).detail);
+    const grew = (e: Event) => setDays({ days: (e as CustomEvent<number>).detail, today: true });
     addEventListener('outloud:streak', grew);
     return () => removeEventListener('outloud:streak', grew);
   }, []);
@@ -70,13 +70,13 @@ export function Header({
       </button>
       {days !== undefined && (
         <Link
-          href="/games"
-          aria-label={`${days} ${days === 1 ? 'day' : 'days'} in a row`}
-          className={`flex items-center gap-1.5 font-display text-lg font-extrabold tabular-nums ${days ? 'text-streak' : 'text-faint'}`}
+          href="/streak"
+          aria-label={`${days.days} ${days.days === 1 ? 'day' : 'days'} in a row`}
+          className={`flex items-center gap-1.5 font-display text-lg font-extrabold tabular-nums ${days.today ? 'text-streak' : 'text-faint'}`}
         >
-          <Piece name="flame" className={`size-7 ${days ? '' : 'opacity-40 grayscale'}`} />
-          <span key={days} className="score-pop">
-            {days}
+          <Flame still lit={days.today} className="size-7" />
+          <span key={days.days} className="score-pop">
+            {days.days}
           </span>
         </Link>
       )}
