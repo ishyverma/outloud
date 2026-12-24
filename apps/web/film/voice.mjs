@@ -1,10 +1,13 @@
 // Records Pip's lines with the site's own voice. Needs `pnpm dev` running.
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { LINES } from './timeline.mjs';
+
+// The film in this folder, or `launch` for the launch film.
+const folder = path.join(import.meta.dirname, process.argv[2] ?? '');
+const { LINES } = await import(path.join(folder, 'timeline.mjs'));
 
 const site = process.env.SITE ?? 'http://127.0.0.1:3100';
-const out = path.join(import.meta.dirname, 'voice');
+const out = path.join(folder, 'voice');
 await mkdir(out, { recursive: true });
 const json = { 'content-type': 'application/json', origin: site };
 // The voice only speaks to someone with a game or a lesson open, so start one and delete it after.
