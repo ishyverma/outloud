@@ -616,46 +616,6 @@
     }
   }
 
-  /* The flame gets bigger with every day, and bursts on the big ones. */
-  .ignite {
-    animation: ignite 0.9s var(--ease-bounce) both;
-  }
-  @keyframes ignite {
-    from {
-      transform: translateY(20%) scale(0.2);
-      opacity: 0;
-    }
-    45% {
-      transform: translateY(-8%) scale(1.12, 1.24);
-      opacity: 1;
-    }
-  }
-  .flicker {
-    transform-origin: 50% 90%;
-    animation: flicker 1.7s ease-in-out infinite alternate;
-  }
-  @keyframes flicker {
-    30% {
-      transform: skewX(3deg) scaleY(1.04);
-    }
-    65% {
-      transform: skewX(-3deg) scaleY(0.98);
-    }
-    to {
-      transform: skewX(1.5deg) scaleY(1.05);
-    }
-  }
-  .hug {
-    animation: hug 0.75s var(--ease-bounce) 0.35s both;
-  }
-  @keyframes hug {
-    from {
-      transform: translateX(60vw) rotate(24deg);
-    }
-    70% {
-      transform: translateX(-10px) rotate(-7deg);
-    }
-  }
   .hug-say::after {
     content: "";
     position: absolute;
@@ -669,33 +629,238 @@
     background: var(--bg);
     transform: rotate(45deg);
   }
-  /* Today's mark lands last, like a stamp. */
-  .stamp {
-    animation: stamp 0.45s var(--ease-bounce) 1.1s both;
+  /* The streak moment. The flame is drawn by the clock in streak-story.ts, and
+     the rest of the page follows its beats. */
+  .streak-moment {
+    isolation: isolate;
   }
-  @keyframes stamp {
-    from {
-      transform: scale(2.6) rotate(-24deg);
-      opacity: 0;
+  .streak-flood {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: #ff8a00;
+    clip-path: circle(0 at 50% 38%);
+  }
+  .streak-moment[data-big]:not([data-beat="cold"]) .streak-flood {
+    clip-path: circle(150% at 50% 38%);
+    transition: clip-path 0.75s var(--ease-smooth);
+  }
+  .streak-count {
+    transition: transform 0.12s var(--ease-out);
+  }
+  /* The landing pushes the number down for a moment. */
+  .streak-moment:not([data-beat="cold"]) .streak-count {
+    animation: jolt 0.42s var(--ease-smooth);
+  }
+  @keyframes jolt {
+    20% {
+      transform: translateY(16px) scale(1.06, 0.88);
+    }
+    55% {
+      transform: translateY(-5px) scale(0.98, 1.04);
     }
   }
-  .wave-ring {
-    position: absolute;
-    inset: 0;
-    border-radius: 99px;
-    border: 6px solid #ffc233;
-    animation: wave-ring 1.5s var(--ease-out) calc(0.35s + var(--i) * 0.25s) both;
+  .digit {
+    position: relative;
+    display: inline-grid;
+    font-size: clamp(6.5rem, 26vw, 9rem);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
   }
-  @keyframes wave-ring {
+  .digit > span {
+    grid-area: 1 / 1;
+    white-space: pre;
+  }
+  .digit-old {
+    color: var(--thick);
+  }
+  .digit-new {
+    color: transparent;
+    background: linear-gradient(#ffb21a 18%, #ff5a1f 88%);
+    background-clip: text;
+    opacity: 0;
+    transform-origin: 50% 100%;
+  }
+  .streak-moment[data-big] .digit-new {
+    background: linear-gradient(#ffffff 25%, #ffec7a 90%);
+    background-clip: text;
+  }
+  [data-on] > .digit > .digit-old {
+    opacity: 0;
+    transform: translateY(46%) scaleY(0.4);
+    transition:
+      opacity 0.12s ease,
+      transform 0.16s ease-in;
+  }
+  [data-on] > .digit > .digit-old[data-same] {
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+  [data-on] > .digit > .digit-new {
+    opacity: 1;
+    animation: digit-in 0.6s var(--ease-bounce) calc(var(--i) * 45ms + 60ms) both;
+  }
+  [data-on] > .digit > .digit-new[data-same] {
+    animation: none;
+    transition: opacity 0.2s ease;
+  }
+  @keyframes digit-in {
     from {
-      transform: scale(0.2);
+      opacity: 0;
+      transform: translateY(-70%) scale(0.8, 1.5);
+    }
+    35% {
+      opacity: 1;
+      transform: translateY(4%) scale(1.16, 0.74);
+    }
+    65% {
+      transform: translateY(-3%) scale(0.95, 1.08);
+    }
+  }
+  .streak-label {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: clamp(1.7rem, 6vw, 2.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #ff7a14;
+  }
+  .streak-moment[data-big] .streak-label {
+    color: #fff;
+  }
+  .streak-label,
+  .streak-week {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.45s var(--ease-bounce);
+  }
+  .streak-moment:is(
+      [data-beat="words"],
+      [data-beat="week"],
+      [data-beat="token"],
+      [data-beat="done"]
+    )
+    .streak-label,
+  .streak-moment:is([data-beat="week"], [data-beat="token"], [data-beat="done"]) .streak-week {
+    opacity: 1;
+    transform: none;
+  }
+  .streak-week {
+    border-color: var(--line);
+    background: var(--bg);
+  }
+  .week-fill {
+    background: linear-gradient(#ff5a3c, #ff9a0a);
+  }
+  /* A whole week gets a rim of light. Only the two ends need one at the side. */
+  .week-fill[data-whole] {
+    box-shadow:
+      0 -3px 0 #ffe08a,
+      0 3px 0 #ffe08a;
+  }
+  tr > td:is(:first-child, :last-child) .week-fill[data-whole] {
+    box-shadow: 0 0 0 3px #ffe08a;
+    clip-path: inset(-4px -1px -4px -4px);
+  }
+  tr > td:last-child .week-fill[data-whole] {
+    clip-path: inset(-4px -4px -4px -1px);
+  }
+  /* Today joins the bar: it starts as a circle and reaches back to yesterday. */
+  .week-fill[data-new] {
+    animation: week-in 0.4s var(--ease-bounce) both;
+  }
+  @keyframes week-in {
+    from {
+      transform: scale(0.75, 1.25);
+    }
+  }
+  /* A gold token that spins twice on its way down. */
+  .week-token {
+    position: absolute;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 99px;
+    background: linear-gradient(135deg, #ffd21f 48%, #ffb21a 49%);
+    box-shadow: inset 0 0 0 4px #ff9a0a;
+    opacity: 0;
+  }
+  .streak-moment[data-beat="token"] .week-token {
+    animation: token 0.45s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+  }
+  @keyframes token {
+    from {
+      opacity: 0;
+      transform: translateY(-92px) rotateX(0) scale(0.6);
+    }
+    25% {
       opacity: 1;
     }
-    to {
-      transform: scale(3.2);
-      opacity: 0;
-      border-width: 1px;
+    40% {
+      transform: translateY(-104px) rotateX(360deg) scale(1.25);
     }
+    to {
+      opacity: 1;
+      transform: rotateX(720deg);
+    }
+  }
+  .streak-pip {
+    position: absolute;
+    bottom: -0.9rem;
+    left: calc(50% + 2.2rem);
+    transform: translateX(70vw) rotate(24deg);
+  }
+  .streak-moment[data-beat="done"] .streak-pip {
+    transform: none;
+    transition: transform 0.65s var(--ease-bounce);
+  }
+  .streak-say {
+    position: absolute;
+    top: -1.2rem;
+    left: 50%;
+    width: max-content;
+    max-width: 19rem;
+    padding: 0.7rem 1.15rem;
+    border: 2px solid var(--line);
+    border-radius: 1rem;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 1.05rem;
+    font-weight: 600;
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.92);
+    transform-origin: 70% 100%;
+  }
+  .streak-moment[data-beat="done"] .streak-say {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 0.2s ease 0.35s,
+      transform 0.4s var(--ease-bounce) 0.35s;
+  }
+
+  .gauge-warm > span {
+    background: linear-gradient(90deg, #ffb21a, #ff6a1f) !important;
+  }
+  /* Gold to white, on the orange of the streak page. */
+  .streak-big {
+    text-shadow: 0 5px 0 rgb(160 60 0 / 0.35);
+  }
+
+  /* The result cards drop in, one by one. */
+  .fact {
+    opacity: 0;
+    transform: translateY(-26px) scale(1.12);
+  }
+  .fact[data-on] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.12s ease,
+      transform 0.42s var(--ease-bounce);
   }
 
   /* A shelf with things standing on it. */
