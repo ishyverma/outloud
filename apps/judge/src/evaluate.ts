@@ -12,7 +12,7 @@ import {
 } from '@outloud/problems';
 import { fitGrowth } from './growth.ts';
 import { buildFiles } from './payload.ts';
-import { type CaseResult, runInSandbox } from './sandbox.ts';
+import type { CaseResult, Machine } from './sandbox.ts';
 
 const RUN_MS: Record<Language, number> = {
   cpp: 3000,
@@ -49,16 +49,19 @@ function show(p: Problem, t: TestCase, r: CaseResult | undefined, ok: boolean): 
   };
 }
 
-export async function evaluate(job: {
+export interface Work {
   problemSlug: string;
   language: Language;
   source: string;
   kind: 'run' | 'submit';
-}): Promise<Verdict> {
+}
+
+/** Judges one answer on a machine opened for it alone. */
+export async function evaluate(job: Work, machine: Machine): Promise<Verdict> {
   const p = getProblem(job.problemSlug);
   if (!p) throw new Error(`Unknown problem ${job.problemSlug}`);
   const tests = job.kind === 'run' ? sampleTests(p) : testsFor(p);
-  const run = await runInSandbox({
+  const run = await machine.run({
     language: job.language,
     files: buildFiles(
       job.language,
@@ -107,16 +110,16 @@ export async function evaluate(job: {
 
   if (job.kind === 'submit') {
     // A bonus measurement. It must never turn an accepted answer into a failure.
-    verdict.growth = await measureGrowth(p, job.language, job.source).catch(() => undefined);
+    verdict.growth = await measureGrowth(p, job, machine).catch(() => undefined);
   }
   return verdict;
 }
 
-async function measureGrowth(p: Problem, language: Language, source: string) {
+async function measureGrowth(p: Problem, { language, source }: Work, machine: Machine) {
   const inputs = growthInputs(p);
   // The first input runs once more up front so JIT warm-up isn't measured as growth.
   const padded = [inputs[0], ...inputs].flatMap((x) => (x ? [x] : []));
-  const run = await runInSandbox({
+  const run = await machine.run({
     language,
     files: buildFiles(
       language,
