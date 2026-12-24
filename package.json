@@ -13,6 +13,7 @@
     "build": "pnpm --filter @outloud/web build",
     "check:bundle": "node scripts/check-bundle.ts",
     "sandbox:build": "node sandbox/build.ts",
+    "sandbox:vercel": "node apps/judge/src/snapshot.ts",
     "db:migrate": "node --env-file-if-exists=.env packages/db/src/migrate.ts",
     "db:generate": "pnpm --filter @outloud/db generate",
     "test": "vitest run --project unit",
