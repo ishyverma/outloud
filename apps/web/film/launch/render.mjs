@@ -69,6 +69,8 @@ const browser = await chromium.launch();
 async function open(w, h) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   page.on('pageerror', (e) => console.error(e));
+  // A laptop that sleeps halfway carries on where it was.
+  page.setDefaultTimeout(0);
   await page.goto(pathToFileURL(page0).href);
   await page.evaluate(async (l) => {
     await Promise.all([
@@ -117,7 +119,8 @@ if (flag === '--at') {
   );
   packed.p.stdin.end();
   await packed.done;
-  const PARTS = 3;
+  // How many browsers draw at once. Use PARTS=1 when memory is short.
+  const PARTS = Number(process.env.PARTS ?? 3);
   const total = Math.round(LENGTH * FPS);
   // One shape at a time, so a small laptop keeps up.
   for (const [name, w, h] of flag === '--sound' ? [] : SHAPES) {
