@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Geist, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { Clicks } from '@/components/clicks';
 import { Header } from '@/components/header';
 import { TabBar } from '@/components/tab-bar';
 import { currentLearner, whoIs } from '@/lib/server/learner';
@@ -48,9 +49,18 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME }} />
       </head>
       <body>
-        <Header me={me} streak={streak?.streak} />
+        <Header
+          me={me}
+          streak={
+            streak && {
+              days: streak.streak,
+              today: Boolean(streak.week.at(-1)?.active),
+            }
+          }
+        />
         {children}
         <TabBar me={me} />
+        <Clicks />
       </body>
     </html>
   );
