@@ -40,6 +40,18 @@ Without this everyone plays as a guest, and progress stays in one browser. To tu
 2. Add `http://127.0.0.1:3100/api/auth/callback/google` as an authorised redirect URI (your real address in production).
 3. Put the client's ID and secret in `.env` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and restart.
 
+## Put it online
+
+The public site runs on Vercel, and every push to `main` goes live. To run your own on the free plan:
+
+1. Import the repository in Vercel and set the root directory to `apps/web`.
+2. Add a Neon Postgres database from the project's Storage tab.
+3. Run `vercel link`, `vercel env pull`, then `node --env-file=.env.local apps/judge/src/snapshot.ts`. It prepares the machine that runs people's code and prints its ID.
+4. Set `SANDBOX_SNAPSHOT` to that ID, `BETTER_AUTH_URL` to your address, `BETTER_AUTH_SECRET` to a long random string, and `VOICE=off`.
+5. Set `AI_PROVIDER` as below. `claude-code` can't be used here.
+
+The free plan starts about 5,000 code runs a month. The little games don't use any.
+
 ## Choose who answers
 
 Set `AI_PROVIDER` in `.env`:
@@ -57,7 +69,7 @@ Set `AI_PROVIDER` in `.env`:
 | `apps/web`          | The site and its API                                       |
 | `apps/judge`        | The worker that takes submissions and gives verdicts       |
 | `apps/web/film`     | Pip's film, drawn frame by frame from code                 |
-| `sandbox`           | One container image per language, and the system call list |
+| `sandbox`           | What runs people's code, for Docker and for Vercel         |
 | `packages/problems` | Problems, tests, hints and company formats                 |
 | `packages/db`       | Database tables and migrations                             |
 
