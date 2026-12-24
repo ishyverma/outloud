@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, count, eq, plays, sql } from '@outloud/db';
+import { and, count, eq, learners, plays, sql } from '@outloud/db';
 import { allDone, chestsIn, pointsIn, questsOn, TOYS } from '../arcade/quests';
 import { type GameId, roundsFor } from '../arcade/rounds';
 import { db } from './db';
@@ -31,6 +31,8 @@ export interface Finished {
   week: { day: string; active: boolean; saved: boolean }[];
   quests: ReturnType<typeof questsOn>;
   before: ReturnType<typeof questsOn>;
+  /** How many days in a row they are going for. */
+  goal?: number;
   /** Which toy came out, if this game finished the last quest of the day. */
   toy?: number;
 }
@@ -49,7 +51,11 @@ export async function finishGame(
     .from(plays)
     .where(and(eq(plays.learnerId, me), sql`${plays.at} > now() - interval '1 day'`));
   if (n >= MOST_A_DAY) throw new HttpError(429, 'That is plenty for one day. Come back tomorrow.');
-  const [past, was] = await Promise.all([playsOf(me), streakOf(me)]);
+  const [past, was, [row]] = await Promise.all([
+    playsOf(me),
+    streakOf(me),
+    db().select({ goal: learners.goal }).from(learners).where(eq(learners.id, me)),
+  ]);
   await db()
     .insert(plays)
     .values({
@@ -73,6 +79,7 @@ export async function finishGame(
     week: wins.week,
     quests,
     before,
+    goal: row?.goal ?? undefined,
     toy: chest ? (chestsIn(now) - 1) % TOYS.length : undefined,
   };
 }
