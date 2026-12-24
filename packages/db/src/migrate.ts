@@ -6,7 +6,18 @@ const judgePassword = process.env.JUDGE_DB_PASSWORD;
 if (!url) throw new Error('Set DATABASE_URL. Copy .env.example to .env to start.');
 
 const { client, db } = connect(url, 1);
-await migrate(db, { migrationsFolder: `${import.meta.dirname}/../migrations` });
+// A free hosted database sleeps when idle and can drop the first connection.
+// Migrations run in a transaction, so trying again is safe.
+for (let tries = 1; ; tries++) {
+  try {
+    await migrate(db, { migrationsFolder: `${import.meta.dirname}/../migrations` });
+    break;
+  } catch (e) {
+    if (tries === 3) throw e;
+    console.log('The database did not answer. Trying again.');
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+}
 
 // The judge sits next to untrusted code, so its login can read the queue and
 // write verdicts. It can't read conversations, interviews or progress.
