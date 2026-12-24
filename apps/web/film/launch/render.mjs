@@ -1,5 +1,5 @@
 // Draws the launch film frame by frame and packs it into videos.
-//   node apps/web/film/launch/render.mjs <clips> <out>                 both shapes
+//   node apps/web/film/launch/render.mjs <clips> <out>                 both shapes, a few minutes each
 //   node apps/web/film/launch/render.mjs <clips> <out> --at 4.5,9      a few frames, to look at
 //   node apps/web/film/launch/render.mjs <clips> <out> --sound         only the soundtrack
 // Needs ffmpeg, Pip's lines from `voice.mjs launch`, and the recordings from clips.mjs.
@@ -8,7 +8,6 @@ import { once } from 'node:events';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import { build } from 'esbuild';
 import * as film from './timeline.mjs';
@@ -25,7 +24,7 @@ await mkdir(out, { recursive: true });
 const tmp = await mkdtemp(path.join(tmpdir(), 'launch-'));
 
 const { outputFiles } = await build({
-  entryPoints: [path.join(here, 'scene.tsx'), path.join(here, 'sound.ts')],
+  entryPoints: [path.join(here, 'scene.ts'), path.join(here, 'sound.ts')],
   bundle: true,
   write: false,
   outdir: tmp,
@@ -37,16 +36,11 @@ const font = async (f) =>
   `url(data:font/ttf;base64,${await readFile(path.join(here, '../fonts', f), 'base64')})`;
 const code = (name) =>
   outputFiles.find((f) => f.path.endsWith(name)).text.replaceAll('</script', '<\\/script');
-// The page sits next to the clips, so it can show them.
-const page0 = path.join(path.dirname(path.resolve(clips)), 'launch.html');
-await writeFile(
-  page0,
-  `<!doctype html><meta charset="utf-8"><style>
+const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Bricolage;src:${await font('bricolage-800.ttf')};font-weight:800}
 @font-face{font-family:Geist;src:${await font('geist-500.ttf')};font-weight:500}
-*{box-sizing:border-box}body{margin:0}svg{display:block;width:100%;height:100%;overflow:visible}
-</style><div id="film"></div><script>${code('scene.js')}</script><script>${code('sound.js')}</script>`,
-);
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#000}canvas{display:block}
+</style><div id="film"></div><script>${code('scene.js')}</script><script>${code('sound.js')}</script>`;
 
 // Pip's voice on one long track, and how loud it is on each frame.
 const speech = new Float32Array(LENGTH * RATE);
@@ -65,19 +59,25 @@ const level = Array.from({ length: LENGTH * FPS }, (_, f) => {
 });
 const talking = level.map((_, i) => Math.max(...level.slice(Math.max(0, i - 14), i + 14)) > 0.05);
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  channel: 'chromium',
+  args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
+});
 async function open(w, h) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   page.on('pageerror', (e) => console.error(e));
   // A laptop that sleeps halfway carries on where it was.
   page.setDefaultTimeout(0);
-  await page.goto(pathToFileURL(page0).href);
+  // The page and the recordings come from one made-up address, so pictures may become textures.
+  await page.route('http://film.local/**', (r) => {
+    const at = new URL(r.request().url()).pathname;
+    return at === '/'
+      ? r.fulfill({ contentType: 'text/html', body: html })
+      : r.fulfill({ path: path.join(path.resolve(clips), at.replace('/clips/', '')) });
+  });
+  await page.goto('http://film.local/');
   await page.evaluate(async (l) => {
-    await Promise.all([
-      document.fonts.load('800 20px Bricolage'),
-      document.fonts.load('500 20px Geist'),
-    ]);
-    window.load(l);
+    await window.load(l);
   }, level);
   return page;
 }
@@ -92,7 +92,7 @@ if (flag === '--at') {
   for (const [name, w, h] of SHAPES) {
     const page = await open(w, h);
     for (const t of moments.split(',').map(Number)) {
-      await page.evaluate((x) => window.seek(x), t);
+      await page.evaluate((x) => window.seek(x, 12), t);
       await page.screenshot({ path: path.join(out, `${name}-${t}.png`) });
     }
   }
@@ -135,7 +135,7 @@ if (flag === '--at') {
         );
         const [from, to] = [k, k + 1].map((x) => Math.floor((total * x) / PARTS));
         for (let i = from; i < to; i++) {
-          await page.evaluate((x) => window.seek(x), i / FPS);
+          await page.evaluate((x) => window.seek(x, 12), i / FPS);
           const shot = await page.screenshot({ type: 'jpeg', quality: 95 });
           if (!p.stdin.write(shot)) await once(p.stdin, 'drain');
         }
