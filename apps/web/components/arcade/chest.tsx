@@ -1,5 +1,5 @@
 'use client';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { sounds } from '@/lib/sounds';
 import { Gl, useLatest } from '../gl';
 import { Confetti } from '../win';
@@ -57,6 +57,13 @@ export function ChestView({ open, className }: { open: boolean; className: strin
 export function Chest({ children, onOpen }: { children: ReactNode; onOpen: () => void }) {
   const [open, setOpen] = useState(false);
   const state = useLatest({ open, eager: !open });
+  useEffect(() => {
+    if (open) return;
+    // In time with the lid.
+    sounds.rattle();
+    const t = setInterval(sounds.rattle, 2100);
+    return () => clearInterval(t);
+  }, [open]);
   return (
     <button
       type="button"
