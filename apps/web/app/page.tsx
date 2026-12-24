@@ -371,6 +371,14 @@ export default async function Home() {
           </div>
           <Pip mood="proud" className="absolute! right-[6%] -bottom-24 size-96 max-md:hidden" />
         </Seen>
+        <p className="mt-8 flex gap-5 text-[14px] text-soft">
+          <Link href="/privacy" className="link">
+            Privacy
+          </Link>
+          <a href="https://github.com/ishyverma/outloud" className="link" rel="noreferrer">
+            Source code
+          </a>
+        </p>
       </div>
     </main>
   );

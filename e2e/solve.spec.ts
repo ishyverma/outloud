@@ -58,6 +58,7 @@ test('every page fits a phone', async ({ page }) => {
     '/daily',
     '/problems/typo-distance',
     '/interview',
+    '/privacy',
     '/progress',
   ]) {
     await page.goto(path);
