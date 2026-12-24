@@ -1,8 +1,10 @@
+import Link from 'next/link';
 import { MOST_SHIELDS } from '@/lib/wins';
+import { Flame } from './flame';
 import { Piece } from './pieces';
 import { Pip } from './pip';
+import { WeekBar } from './week-bar';
 
-const name = new Intl.DateTimeFormat('en', { weekday: 'narrow', timeZone: 'UTC' });
 const long = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' });
 
 /** The streak, the week behind it, and the shields that keep it when life gets in the way. */
@@ -20,7 +22,7 @@ export function StreakCard({
   return (
     <section className="tile relative grid min-h-60 gap-x-8 gap-y-6 bg-ink p-7 text-white sm:grid-cols-[auto_1fr] sm:pr-60">
       <div className="flex items-center gap-4">
-        <Piece name="flame" className={`size-20 ${streak ? '' : 'opacity-35 grayscale'}`} />
+        <Flame lit={Boolean(streak)} className="size-24" />
         <p>
           <span className="block font-display text-6xl leading-[0.85] font-extrabold tracking-[-0.04em] tabular-nums">
             {streak}
@@ -30,25 +32,9 @@ export function StreakCard({
           </span>
         </p>
       </div>
-      <ol className="flex items-center gap-1.5 sm:gap-2 lg:gap-3">
-        {week.map((d) => (
-          <li key={d.day} className="grid justify-items-center gap-1.5">
-            <span
-              className={`grid size-9 place-items-center lg:size-12 rounded-full ${d.active ? 'bg-pip' : d.saved ? 'bg-white/12' : 'border-2 border-white/15'}`}
-            >
-              {d.active && <Piece name="flame" className="size-5 lg:size-7" />}
-              {d.saved && <Piece name="shield" className="size-6 lg:size-8" />}
-              <span className="sr-only">
-                {long.format(new Date(d.day))}:{' '}
-                {d.active ? 'practised' : d.saved ? 'saved by a shield' : 'nothing yet'}
-              </span>
-            </span>
-            <span aria-hidden="true" className="text-[12px] text-white/60">
-              {name.format(new Date(d.day))}
-            </span>
-          </li>
-        ))}
-      </ol>
+      <div className="max-w-md self-center [--color-raised:rgb(255_255_255/0.12)] [--color-soft:rgb(255_255_255/0.6)] [--color-streak:#ffb02e]">
+        <WeekBar week={week} />
+      </div>
       <p className="max-w-[52ch] self-end text-white/80 sm:col-span-2">
         {saved
           ? `A shield covered ${long.format(new Date(saved.day))} for you. `
@@ -58,7 +44,10 @@ export function StreakCard({
         {shields
           ? `You have ${shields} ${shields === 1 ? 'shield' : 'shields'}. Miss a day and one is used for you.`
           : 'No shields left. Seven days of practice earns one.'}
-        {shields < MOST_SHIELDS && shields > 0 && ' Every seventh day earns another.'}
+        {shields < MOST_SHIELDS && shields > 0 && ' Every seventh day earns another.'}{' '}
+        <Link href="/streak" className="font-semibold text-white underline underline-offset-4">
+          See your streak
+        </Link>
       </p>
       <span className="absolute -right-3 -bottom-14 max-sm:hidden" aria-hidden="true">
         <Pip mood={streak ? 'happy' : 'caring'} className="size-60" />
