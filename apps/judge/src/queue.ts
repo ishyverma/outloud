@@ -30,10 +30,11 @@ async function claim(sql: Sql): Promise<Job | undefined> {
 }
 
 async function finish(sql: Sql, job: Job, verdict: Verdict) {
+  // As text first, because Drizzle turns off this client's own way of sending JSON.
   // Matching on attempts stops a slow worker overwriting the one that replaced it.
   await sql`
     update submissions
-    set status = 'done', verdict = ${sql.json(verdict as never)}, finished_at = now()
+    set status = 'done', verdict = ${JSON.stringify(verdict)}::text::jsonb, finished_at = now()
     where id = ${job.id} and attempts = ${job.attempts}`;
 }
 
