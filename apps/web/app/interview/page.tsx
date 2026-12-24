@@ -12,15 +12,15 @@ export default function InterviewPage() {
       <section className="poster mx-3 h-[25rem] rounded-[2.25rem] text-white sm:mx-5">
         <Pip
           glasses
-          className="absolute! -right-16 -bottom-24 size-[25rem] sm:right-[4vw] sm:-bottom-28 sm:size-[33rem]"
+          className="absolute! -right-8 -bottom-24 size-[18rem] sm:right-[4vw] sm:-bottom-28 sm:size-[33rem]"
         />
-        <div className="absolute bottom-7 left-6 sm:bottom-10 sm:left-10">
+        <div className="absolute top-7 left-6 sm:top-auto sm:bottom-10 sm:left-10">
           <h1 className="text-[clamp(3.4rem,9.5vw,8.5rem)] leading-[0.8] font-extrabold tracking-[-0.03em]">
             <span className="rise block">Mock</span>
             <span className="rise block [--i:1]">interviews</span>
           </h1>
         </div>
-        <p className="rise absolute top-7 left-6 max-w-[30ch] text-lg leading-snug font-medium [--i:2] sm:top-10 sm:left-11">
+        <p className="rise absolute top-[8.75rem] right-6 left-6 max-w-[30ch] text-lg leading-snug font-medium [--i:2] sm:top-10 sm:right-auto sm:left-11">
           Pip puts on the serious glasses, asks the questions, and writes you an honest report.
         </p>
       </section>
