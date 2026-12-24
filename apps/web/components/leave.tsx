@@ -1,6 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
+import { sounds } from '@/lib/sounds';
 import { Pip } from './pip';
 
 /** transitions.dev: modal. Asks once before a half-finished game is thrown away. */
@@ -28,6 +29,7 @@ export function Leave({ to, begun, left }: { to: string; begun: boolean; left: n
         onClick={() => {
           if (!begun) return router.push(to);
           box.current?.showModal();
+          sounds.leave();
           requestAnimationFrame(() => setState('open'));
         }}
       >

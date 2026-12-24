@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { GAMES, type Kind } from '@/lib/arcade/rounds';
 import type { Mood } from '@/lib/moods';
+import { sounds } from '@/lib/sounds';
 import { Toy } from './arcade/solid';
 import { Arrow, Check } from './icons';
 import { Piece, type PieceName } from './pieces';
@@ -244,7 +245,10 @@ export function Path({
                       unit={u.name}
                       now={s.id === now}
                       open={open === s.id}
-                      onPress={() => setOpen(open === s.id ? undefined : s.id)}
+                      onPress={() => {
+                        (open === s.id ? sounds.close : sounds.open)();
+                        setOpen(open === s.id ? undefined : s.id);
+                      }}
                     />
                     <StopCard
                       stop={s}
