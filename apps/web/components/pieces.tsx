@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { FLAME_AT_REST } from '@/lib/flame';
 
 const edge = {
   stroke: '#1c3390',
@@ -28,17 +29,12 @@ const PIECES = {
     />
   ),
   flame: (
-    <>
-      <path
-        d="M34 4C36 17 53 23 53 41C53 53 44 60 32 60S11 53 11 41C11 32 15 26 20 22C20 28 23 32 27 33C24 22 27 11 34 4Z"
-        fill="#ff9d1f"
-        {...edge}
-      />
-      <path
-        d="M33 34C34 41 43 43 43 50C43 56 38 58 32 58S21 55 21 49C21 42 30 41 33 34Z"
-        fill="#ffe08a"
-      />
-    </>
+    // The same flame as everywhere else, standing on this 64 by 64 sheet.
+    <g transform="translate(32 61) scale(.29)" strokeLinejoin="round">
+      <path d={FLAME_AT_REST.outer} fill="#ffc91f" stroke="#1c3390" strokeWidth="8" />
+      <path d={FLAME_AT_REST.middle} fill="#ff6a1f" />
+      <path d={FLAME_AT_REST.heart} fill="#fff6dc" />
+    </g>
   ),
   stack: (
     <>
