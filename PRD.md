@@ -63,7 +63,10 @@ It is not for competitive programmers who want thousands of very hard problems, 
 - **Built.** A twenty second film of Pip, drawn from the same vector by code in `apps/web/film`.
 - **Built.** A short welcome that asks why you are here and what you know, and suggests three things to do. The answers stay in the browser tab.
 - **Built.** Seven little games and a daily mix that is the same for everyone. A missed round comes back once at the end. Nothing runs out and nothing is sold.
-- **Built.** WebGL scenes for the toys, the chest, the streak flame and the stack tower. The models are made from the same drawings as the flat pieces, so there are no 3D files to keep. Without WebGL, with little memory, or with reduced motion or data saving on, the flat versions stay.
+- **Built.** WebGL scenes for the toys, the chest and the stack tower. The models are made from the same drawings as the flat pieces, so there are no 3D files to keep. Without WebGL, with little memory, or with reduced motion or data saving on, the flat versions stay.
+- **Built.** The streak moment: the flame waits cold, leaps, lands on the number and turns it over, timed to its own music. Milestones and reached goals turn the whole screen orange.
+- **Built.** A streak page with a month calendar, a goal of your own, and shields. It never threatens: what it says is always the next good thing.
+- **Built.** A sound for every action, made with the Web Audio API. Nothing is downloaded.
 - **Built.** Three quests a day. Finishing them opens a chest with one of 13 toys, which stand on a shelf and can be spun.
 - **Built.** The biggest celebration is kept for streaks of 3, 7, 14, 30 days and so on.
 - Little games are marked in the browser, so they count for points and streaks but never for a ranking.

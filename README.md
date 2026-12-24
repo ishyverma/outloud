@@ -9,7 +9,9 @@ Learn data structures and algorithms by talking them through. A tutor listens an
 - **See the smallest test that breaks your code**, and how its running time grows once it passes.
 - **Duel** other people live: name the pattern faster, or solve the same problem first. Ratings, six leagues, leaderboards, a daily problem, a 60 second sprint and badges. If nobody is free you play a computer, which always says so. Every game ends with the answers.
 - **Play little games** that train one idea each: find the bug, put a program in order, find a hidden number in four flips, push and pop a tower, walk a tree, race for the right Big O. A daily mix, three quests and a chest with a toy in it.
-- **Real 3D where it counts**: toys you can throw around, a chest, a flame and a tower, in WebGL. It loads only when it is about to be seen, stops drawing when nothing moves, and gives way to a flat version on weak devices or when you ask for less motion.
+- **Real 3D where it counts**: toys you can throw around, a chest and a tower, in WebGL. It loads only when it is about to be seen, stops drawing when nothing moves, and gives way to a flat version on weak devices or when you ask for less motion.
+- **Keep a streak** that is worth keeping: a flame that catches fire in front of you, a month at a glance, a goal you pick yourself, and shields for the days you miss.
+- **Hear it**: every sound is played by a small set of instruments written in code, in one key, and one button turns them all off.
 - **Practise interviews** in the style of Amazon, Google, Meta or Microsoft. The report backs its scores with your own words, and a program checks the quotes.
 - **Review** what you solved just before you would forget it.
 
