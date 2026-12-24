@@ -94,6 +94,8 @@ export const learners = pgTable('learners', {
     .references(() => user.id, { onDelete: 'set null' }),
   /** Shown on leaderboards. Guests get a made-up one. */
   name: text('name'),
+  /** Days in a row they said they would do. */
+  goal: integer(),
 });
 
 export type GameMode = 'pattern' | 'code';

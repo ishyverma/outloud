@@ -29,6 +29,13 @@
       "when": 1798044621899,
       "tag": "0003_plays",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798048482120,
+      "tag": "0004_goal",
+      "breakpoints": true
     }
   ]
 }
