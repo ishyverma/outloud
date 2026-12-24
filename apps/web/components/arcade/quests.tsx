@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { QuestState } from '@/lib/arcade/quests';
+import { sounds } from '@/lib/sounds';
 import { Check } from '../icons';
 
 /** Today's three quests. With `before`, the bars fill from where they were. */
@@ -8,8 +9,18 @@ export function Quests({ quests, before }: { quests: QuestState[]; before?: Ques
   const [now, setNow] = useState(!before);
   useEffect(() => {
     const t = setTimeout(() => setNow(true), 450);
-    return () => clearTimeout(t);
-  }, []);
+    if (!before) return () => clearTimeout(t);
+    // Each bar that moves says so, and one that gets full rings.
+    const later = quests.flatMap((q, i) =>
+      q.at === before[i]?.at
+        ? []
+        : [setTimeout(() => (q.at >= q.goal ? sounds.full() : sounds.notch(i * 2)), 560 + i * 170)],
+    );
+    return () => {
+      clearTimeout(t);
+      later.forEach(clearTimeout);
+    };
+  }, [quests, before]);
   return (
     <ul className="grid gap-5">
       {quests.map((q, i) => {

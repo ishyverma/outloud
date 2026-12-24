@@ -190,7 +190,8 @@ export function OrderRound({ round, done }: RoundProps<'order'>) {
   });
   const move = (next: number[]) => {
     remember();
-    sounds.tap();
+    if (next.length > placed.length) sounds.flip();
+    else sounds.close();
     setPlaced(next);
   };
   const left = tiles.filter((t) => !placed.includes(t));
@@ -283,7 +284,7 @@ export function FindRound({ round, done }: RoundProps<'find'>) {
         if (i !== at) setUp([...now, at]);
         done(i === at, 'Out of flips');
       }, 750);
-    } else sounds.drop();
+    } else sounds.flip();
   }
   return (
     <div>

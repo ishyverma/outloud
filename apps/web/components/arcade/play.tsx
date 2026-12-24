@@ -89,6 +89,7 @@ function Run({
   const sheet = useRef<HTMLDivElement>(null);
   const now = queue[at];
 
+  useEffect(() => sounds.start(), []);
   useEffect(() => setQuiet(Boolean(localStorage.getItem('outloud:quiet'))), []);
   useEffect(() => {
     if (!verdict) return;
@@ -114,6 +115,7 @@ function Run({
       setCombo(run);
       setBest((b) => Math.max(b, run));
       if (right) sounds.right(run);
+      if (right && [3, 5, 8].includes(run)) setTimeout(sounds.combo, 420);
       else sounds.wrong();
       if (!entry.again) setFirsts((f) => [...f, right]);
       if (right || entry.again) setSettled((s) => s + 1);
