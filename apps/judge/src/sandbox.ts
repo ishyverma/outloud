@@ -2,6 +2,7 @@ import type { Language } from '@outloud/problems';
 
 const MAX_OUTPUT = 24 * 1024 * 1024;
 const COMPILE_MS = 25_000;
+const BONUS_MS = 6000;
 
 export interface CaseResult {
   value?: unknown;
@@ -18,6 +19,8 @@ export interface Program {
   language: Language;
   files: Record<string, string>;
   count: number;
+  /** Cases after this many are a bonus. They get a little time of their own. */
+  needed: number;
   /** Starts when the program is ready to run, so compiling isn't charged to the learner. */
   runMs: number;
 }
@@ -31,7 +34,7 @@ export interface Machine {
  * Follows a running program through the lines it prints, and calls `kill` once
  * it breaks a limit. How the program was started doesn't matter here.
  */
-export function follow({ count, runMs }: Program, kill: () => void) {
+export function follow({ count, needed, runMs }: Program, kill: () => void) {
   const results: CaseResult[] = [];
   let started = false;
   let stderr = '';
@@ -75,6 +78,10 @@ export function follow({ count, runMs }: Program, kill: () => void) {
         ms: typeof m.ms === 'number' && m.ms >= 0 ? m.ms : 0,
         printed: typeof m.out === 'string' ? m.out.slice(0, 2000) : '',
       });
+      if (results.length === needed && count > needed) {
+        clearTimeout(timer);
+        timer = setTimeout(() => stop('timeout'), BONUS_MS);
+      }
     }
   };
 

@@ -61,43 +61,43 @@ export async function evaluate(job: Work, machine: Machine): Promise<Verdict> {
   const p = getProblem(job.problemSlug);
   if (!p) throw new Error(`Unknown problem ${job.problemSlug}`);
   const tests = job.kind === 'run' ? sampleTests(p) : testsFor(p);
+  const sizes = job.kind === 'submit' ? growthInputs(p) : [];
+  // Bigger and bigger inputs follow the tests, to see how the time grows. The
+  // first runs twice so that warming up isn't measured.
+  const bonus = sizes[0] ? [sizes[0], ...sizes] : [];
+  const inputs = [...tests, ...bonus].map((t) => t.input);
   const run = await machine.run({
     language: job.language,
-    files: buildFiles(
-      job.language,
-      p.signature,
-      job.source,
-      tests.map((t) => t.input),
-    ),
-    count: tests.length,
+    files: buildFiles(job.language, p.signature, job.source, inputs),
+    count: inputs.length,
+    needed: tests.length,
     runMs: RUN_MS[job.language],
   });
   if (run.end === 'compile-error') {
     return { status: 'compile-error', passed: 0, total: tests.length, message: run.message };
   }
 
-  const right = run.results.map(
+  const results = run.results.slice(0, tests.length);
+  const right = results.map(
     (r, i) =>
       r.error === undefined &&
       isCorrect(p, tests[i]?.input as unknown[], r.value, tests[i]?.expected),
   );
   const firstWrong = right.indexOf(false);
-  const broke = firstWrong >= 0 ? firstWrong : run.results.length;
+  const broke = firstWrong >= 0 ? firstWrong : results.length;
   const verdict: Verdict = {
     status: 'accepted',
     passed: right.filter(Boolean).length,
     total: tests.length,
-    runtimeMs: Math.round(run.results.reduce((s, r) => s + r.ms, 0) * 10) / 10,
+    runtimeMs: Math.round(results.reduce((s, r) => s + r.ms, 0) * 10) / 10,
   };
   if (job.kind === 'run') {
-    verdict.cases = run.results.map((r, i) =>
-      show(p, tests[i] as TestCase, r, right[i] as boolean),
-    );
+    verdict.cases = results.map((r, i) => show(p, tests[i] as TestCase, r, right[i] as boolean));
   }
 
   const test = tests[broke];
   if (test) {
-    const r = run.results[broke];
+    const r = results[broke];
     if (r && r.error === undefined) verdict.status = 'wrong-answer';
     else if (r || run.end === 'crash') verdict.status = 'runtime-error';
     else if (run.end === 'timeout') verdict.status = 'time-limit';
@@ -108,30 +108,13 @@ export async function evaluate(job: Work, machine: Machine): Promise<Verdict> {
     return verdict;
   }
 
-  if (job.kind === 'submit') {
-    // A bonus measurement. It must never turn an accepted answer into a failure.
-    verdict.growth = await measureGrowth(p, job, machine).catch(() => undefined);
+  if (bonus.length) {
+    const times = run.results.slice(tests.length + 1);
+    // Whatever happens here, an accepted answer stays accepted.
+    verdict.growth = fitGrowth(
+      times.flatMap((r, i) => (r.error === undefined ? [{ n: sizes[i]?.n ?? 0, ms: r.ms }] : [])),
+      p.targetGrowth,
+    );
   }
   return verdict;
-}
-
-async function measureGrowth(p: Problem, { language, source }: Work, machine: Machine) {
-  const inputs = growthInputs(p);
-  // The first input runs once more up front so JIT warm-up isn't measured as growth.
-  const padded = [inputs[0], ...inputs].flatMap((x) => (x ? [x] : []));
-  const run = await machine.run({
-    language,
-    files: buildFiles(
-      language,
-      p.signature,
-      source,
-      padded.map((x) => x.input),
-    ),
-    count: padded.length,
-    runMs: 6000,
-  });
-  return fitGrowth(
-    run.results.slice(1).map((r, i) => ({ n: inputs[i]?.n ?? 0, ms: r.ms })),
-    p.targetGrowth,
-  );
 }
