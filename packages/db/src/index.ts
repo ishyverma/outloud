@@ -6,7 +6,7 @@ export { and, asc, count, desc, eq, gt, inArray, isNull, lte, ne, sql } from 'dr
 export * from './schema.ts';
 
 export function connect(url: string, max = 10) {
-  const client = postgres(url, { max, onnotice: () => {} });
+  const client = postgres(url, { max, idle_timeout: 20, onnotice: () => {} });
   return { client, db: drizzle(client, { schema }) };
 }
 export type Db = ReturnType<typeof connect>['db'];
