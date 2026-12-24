@@ -20,7 +20,8 @@ const store = globalThis as {
 function hub() {
   if (!store.outloudLive) {
     const topics = new Map<string, Set<Listener>>();
-    const url = process.env.DATABASE_URL;
+    // Listening needs a connection of its own, which a pooled address can't give.
+    const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
     if (!url) throw new Error('Set DATABASE_URL.');
     const ready = postgres(url, { max: 1, onnotice: () => {} }).listen(CHANNEL, (payload) => {
       try {
