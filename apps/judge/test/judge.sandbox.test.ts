@@ -1,8 +1,21 @@
 import { execFileSync } from 'node:child_process';
 import { LANGUAGES, PROBLEMS, starterCode } from '@outloud/problems';
 import { afterAll, describe, expect, it } from 'vitest';
-import { evaluate } from '../src/evaluate.ts';
+import { inDocker } from '../src/docker.ts';
+import { evaluate as judge, type Work } from '../src/evaluate.ts';
+import { onVercel } from '../src/vercel.ts';
 import { CORRECT } from './solutions.ts';
+
+// The same checks can run on Vercel's machines: set SANDBOX=vercel.
+const onVm = process.env.SANDBOX === 'vercel';
+const evaluate = async (job: Work) => {
+  const machine = await (onVm ? onVercel : inDocker)();
+  try {
+    return await judge(job, machine);
+  } finally {
+    void machine.close();
+  }
+};
 
 const python = (source: string, kind: 'run' | 'submit' = 'run', problemSlug = 'kth-loudest') =>
   evaluate({ problemSlug, language: 'python', source, kind });
@@ -160,7 +173,8 @@ except OSError: print('no root')`);
     expect(text).toContain('uid 65534');
     expect(text).toContain('CapEff:\\t0000000000000000');
     expect(text).toContain('NoNewPrivs:\\t1');
-    expect(text).toContain('Seccomp:\\t2');
+    // A virtual machine has a kernel of its own, so there is no shared one to filter calls to.
+    if (!onVm) expect(text).toContain('Seccomp:\\t2');
     expect(text).toContain('False');
     expect(text).not.toMatch(/WROTE|ROOT/);
   });
@@ -190,7 +204,8 @@ print(total)`);
     const v = await python(
       "import os\ndef kth_loudest(levels, k):\n    while True: os.write(3, b'x' * 65536)",
     );
-    expect(v.status).toBe('output-limit');
+    // On a virtual machine the flood crosses a network, so time can run out first.
+    expect(onVm ? ['output-limit', 'time-limit'] : ['output-limit']).toContain(v.status);
   });
   it("can't pass by forging results", async () => {
     const v = await python(
