@@ -3,6 +3,7 @@ import { and, count, eq, gt, ne, sql, submissions } from '@outloud/db';
 import type { Language } from '@outloud/problems';
 import { db } from './db';
 import { HttpError } from './http';
+import { judgeSoon } from './judge';
 
 const MAX_WAITING_EACH = 3;
 const MAX_PER_MINUTE = 20;
@@ -39,5 +40,6 @@ export async function enqueue(job: {
   const [row] = await db().insert(submissions).values(job).returning({ id: submissions.id });
   if (!row) throw new Error('Could not save the submission');
   await db().execute(sql`select pg_notify('submission', '')`);
+  judgeSoon();
   return row.id;
 }

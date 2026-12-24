@@ -25,7 +25,7 @@ const csp = [
 ].join('; ');
 
 export default {
-  transpilePackages: ['@outloud/problems', '@outloud/db'],
+  transpilePackages: ['@outloud/problems', '@outloud/db', '@outloud/judge'],
   turbopack: { root: path.join(import.meta.dirname, '../..') },
   poweredByHeader: false,
   devIndicators: false,

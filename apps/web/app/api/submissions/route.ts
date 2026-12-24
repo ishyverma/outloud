@@ -6,6 +6,9 @@ import { HttpError, readBody, route } from '@/lib/server/http';
 import { ensureLearner } from '@/lib/server/learner';
 import { enqueue } from '@/lib/server/submissions';
 
+// Long enough to judge the answer after replying, where no separate judge is running.
+export const maxDuration = 180;
+
 const Body = z.object({
   problemSlug: z.string().max(80),
   language: z.enum(LANGUAGES),

@@ -20,6 +20,7 @@
     "@huggingface/transformers": "^4.3.2",
     "@lezer/highlight": "^1.2.5",
     "@outloud/db": "workspace:*",
+    "@outloud/judge": "workspace:*",
     "@outloud/problems": "workspace:*",
     "@uiw/react-codemirror": "^4.25.15",
     "better-auth": "1.7.31",
