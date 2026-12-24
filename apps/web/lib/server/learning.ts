@@ -1,5 +1,16 @@
 import 'server-only';
-import { and, asc, desc, eq, hintsOpened, interviews, plays, reviews, sql } from '@outloud/db';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  hintsOpened,
+  interviews,
+  learners,
+  plays,
+  reviews,
+  sql,
+} from '@outloud/db';
 import { getProblem, PATTERNS, PROBLEMS } from '@outloud/problems';
 import { cookies } from 'next/headers';
 import { type Played, pointsIn } from '../arcade/quests';
@@ -33,6 +44,20 @@ async function activeDays(id: string): Promise<{ days: Set<Day>; today: Day }> {
       select at from plays where learner_id = ${id}
     ) t`);
   return { days: new Set([...rows].map((r) => r.day)), today };
+}
+
+/** Everything the streak page shows. */
+export async function calendarOf(id?: string) {
+  if (!id) {
+    const { today } = await learnersDay();
+    const none = new Set<Day>();
+    return { today, days: none, ...streaks(none, today), goal: undefined };
+  }
+  const [{ days, today }, [row]] = await Promise.all([
+    activeDays(id),
+    db().select({ goal: learners.goal }).from(learners).where(eq(learners.id, id)),
+  ]);
+  return { today, days, ...streaks(days, today), goal: row?.goal ?? undefined };
 }
 
 /** The streak, its shields and the last seven days. */
