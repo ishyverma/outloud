@@ -1,4 +1,5 @@
 import { Writable } from 'node:stream';
+import { gzipSync } from 'node:zlib';
 import { Sandbox } from '@vercel/sandbox';
 import { pack } from 'tar-stream';
 import { follow, type Machine, type Program } from './sandbox.ts';
@@ -23,7 +24,7 @@ export async function onVercel(): Promise<Machine> {
   });
   let programs = 0;
   return {
-    run: (program) => run(vm, program, `/vercel/sandbox/${programs++}.tar`),
+    run: (program) => run(vm, program, `/vercel/sandbox/${programs++}.tgz`),
     close: async () => {
       // It also stops by itself when its time is up.
       await vm.stop().catch(() => {});
@@ -70,5 +71,6 @@ async function tarOf(files: Record<string, string>) {
   tar.finalize();
   const parts: Buffer[] = [];
   for await (const part of tar) parts.push(part as Buffer);
-  return Buffer.concat(parts);
+  // The tests are mostly digits, so this makes the trip about three times shorter.
+  return gzipSync(Buffer.concat(parts), { level: 4 });
 }

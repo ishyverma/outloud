@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs one program inside a throwaway virtual machine, as root:
-#   start.sh <language> <tar of files>
+#   start.sh <language> <gzipped tar of files>
 # The machine is already cut off from the network and deleted afterwards. This
 # adds the same walls the Docker sandbox has, so a program meets the same limits.
 top=/sys/fs/cgroup
@@ -22,7 +22,7 @@ echo 512M > $box/memory.max || exit 125
 echo 0 > $box/memory.swap.max
 echo 64 > $box/pids.max
 
-(
+gzip -dc "$2" | (
   echo $BASHPID > $box/cgroup.procs || exit 125
   exec prlimit --nofile=256 --core=0 --fsize=50331648 --stack=134217728 \
     bwrap --unshare-pid --unshare-net --unshare-ipc --unshare-uts --unshare-cgroup \
@@ -35,7 +35,7 @@ echo 64 > $box/pids.max
     --perms 0777 --size 67108864 --tmpfs /work --remount-ro /dev --remount-ro / --chdir /work \
     setpriv --reuid=65534 --regid=65534 --clear-groups --bounding-set=-all --no-new-privs \
     sh /runner/run.sh
-) < "$2"
+)
 code=$?
 grep -q '^oom_kill [1-9]' $box/memory.events && code=137
 exit $code
