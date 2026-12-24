@@ -2,6 +2,7 @@ import { COMPANIES } from '@outloud/problems';
 import type { Metadata } from 'next';
 import { Pip } from '@/components/pip';
 import { StartInterview } from '@/components/start-interview';
+import { pipCanTalk } from '@/lib/server/ai';
 
 export const metadata: Metadata = { title: 'Mock interviews' };
 
@@ -24,7 +25,10 @@ export default function InterviewPage() {
         </p>
       </section>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <StartInterview tracks={Object.values(COMPANIES).map(({ style: _, ...t }) => t)} />
+        <StartInterview
+          open={pipCanTalk()}
+          tracks={Object.values(COMPANIES).map(({ style: _, ...t }) => t)}
+        />
         <p className="mt-8 max-w-[75ch] text-[13px] text-soft">
           These are simulations based on how candidates commonly describe each style. Outloud has no
           connection to these companies, and real formats change. Ask your recruiter what to expect.

@@ -4,7 +4,14 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { post } from '@/lib/client';
 
-export function StartInterview({ tracks }: { tracks: Omit<CompanyTrack, 'style'>[] }) {
+export function StartInterview({
+  tracks,
+  open,
+}: {
+  tracks: Omit<CompanyTrack, 'style'>[];
+  /** False where Pip can't talk, since there is no interview without an interviewer. */
+  open: boolean;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState('');
@@ -38,11 +45,11 @@ export function StartInterview({ tracks }: { tracks: Omit<CompanyTrack, 'style'>
             <button
               type="button"
               className="btn btn-pip mt-auto h-12 self-start rounded-full px-7 text-base"
-              disabled={Boolean(busy)}
+              disabled={!open || Boolean(busy)}
               onClick={() => start(t.slug)}
               aria-label={`Start the ${t.name} interview`}
             >
-              {busy === t.slug ? 'Starting' : 'Start'}
+              {!open ? 'Soon' : busy === t.slug ? 'Starting' : 'Start'}
             </button>
           </li>
         ))}

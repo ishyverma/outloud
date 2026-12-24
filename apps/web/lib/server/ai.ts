@@ -158,6 +158,10 @@ async function* openAiStyle({ system, turns, signal }: Ask): AsyncGenerator<stri
 const isLoopback = (host: string | null) =>
   /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host ?? '');
 
+/** False on a site that has no AI to answer as Pip. */
+export const pipCanTalk = () =>
+  process.env.AI_PROVIDER === 'claude-code' || process.env.AI_PROVIDER === 'openai';
+
 function pick(req: Request): Provider {
   switch (process.env.AI_PROVIDER) {
     case 'claude-code':
@@ -171,7 +175,10 @@ function pick(req: Request): Provider {
     case 'openai':
       return openAiStyle;
     default:
-      throw new HttpError(503, 'The AI tutor is off. Written hints and the judge still work.');
+      throw new HttpError(
+        503,
+        "Pip can't talk here yet. Hints, the judge and every game still work.",
+      );
   }
 }
 
