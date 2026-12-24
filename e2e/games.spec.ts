@@ -78,19 +78,18 @@ test('today’s mix can be played to the end, and a missed one comes back', asyn
   await solve(page, rounds[miss] as Round);
   await next.click();
 
-  await expect(page.getByText('Right first time')).toBeVisible();
-  if (shots) await page.waitForTimeout(2200);
-  await look(page, 'end-score');
-  await next.click();
+  // The results, then the streak, which takes its time, then a promise.
+  await page.getByRole('button', { name: 'Collect points' }).click();
   await expect(page.getByRole('heading', { name: '1 day streak' })).toBeVisible();
-  if (shots) await page.waitForTimeout(1500);
-  await look(page, 'end-streak');
   await next.click();
+  await page.getByText('3 days', { exact: true }).click();
+  await page.getByRole('button', { name: 'Commit to my goal' }).click();
   await expect(page.getByText('Finish the daily mix')).toBeVisible();
-  if (shots) await page.waitForTimeout(1500);
-  await look(page, 'end-quests');
   await page.getByRole('link', { name: 'All little games' }).click();
   await expect(page.getByRole('link', { name: 'Play an extra one' })).toBeVisible();
+  await page.getByRole('link', { name: '1 day in a row' }).click();
+  await expect(page.getByText('Your goal: 3 days')).toBeVisible();
+  await expect(page.getByText('Today is in. See you tomorrow.')).toBeVisible();
   expect(problems).toEqual([]);
 });
 

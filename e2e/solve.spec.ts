@@ -46,6 +46,7 @@ test('every page fits a phone', async ({ page }) => {
     '/learn',
     '/sprint',
     '/start',
+    '/streak',
     '/games',
     '/games/match',
     '/games/bug',
