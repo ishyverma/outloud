@@ -64,14 +64,14 @@ Set `AI_PROVIDER` in `.env`:
 
 ## Find your way around
 
-| Folder              | What is in it                                              |
-| ------------------- | ---------------------------------------------------------- |
-| `apps/web`          | The site and its API                                       |
-| `apps/judge`        | The worker that takes submissions and gives verdicts       |
-| `apps/web/film`     | Pip's film, drawn frame by frame from code                 |
-| `sandbox`           | What runs people's code, for Docker and for Vercel         |
-| `packages/problems` | Problems, tests, hints and company formats                 |
-| `packages/db`       | Database tables and migrations                             |
+| Folder              | What is in it                                        |
+| ------------------- | ---------------------------------------------------- |
+| `apps/web`          | The site and its API                                 |
+| `apps/judge`        | The worker that takes submissions and gives verdicts |
+| `apps/web/film`     | Pip's film, drawn frame by frame from code           |
+| `sandbox`           | What runs people's code, for Docker and for Vercel   |
+| `packages/problems` | Problems, tests, hints and company formats           |
+| `packages/db`       | Database tables and migrations                       |
 
 To judge more at once, raise `JUDGE_CONCURRENCY`, or start `pnpm --filter @outloud/judge dev` on more machines that share the database.
 
