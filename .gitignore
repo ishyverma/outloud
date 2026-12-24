@@ -11,3 +11,4 @@ apps/web/public/ort
 coverage
 test-results
 playwright-report
+.vercel
