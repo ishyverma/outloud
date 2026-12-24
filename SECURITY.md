@@ -19,9 +19,15 @@ The judge has its own database login. It can read queued jobs and write verdicts
 
 `pnpm test:sandbox` runs real attacks against all of this: stealing settings, reaching the network, gaining rights, fork bombs, filling memory and disk, forging results and including host files.
 
+## On Vercel
+
+Vercel has no Docker, so each answer gets its own virtual machine there, copied from a snapshot and deleted afterwards. It has its own kernel, no network from the moment it starts, and none of our settings. Inside it, `sandbox/vm/start.sh` adds the same limits on memory, processes, files and rights. The same attacks run against it with `SANDBOX=vercel pnpm test:sandbox`.
+
+There the site itself reads the queue and writes verdicts, so there is no separate judge login.
+
 ## What isn't covered
 
-- **Kernel bugs.** Containers share the host's kernel. Use gVisor for anything public.
+- **Kernel bugs.** With Docker, containers share the host's kernel. Use gVisor for anything public.
 - **The judge can control Docker**, which is the same as being an administrator on that machine. Untrusted code never runs in the judge itself, but the machine should do nothing else.
 - **Guests are cheap to create.** Limits are per guest, so a public site also needs limits by address at its proxy.
 
